@@ -1,0 +1,826 @@
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import * as maplibregl from 'maplibre-gl'
+import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
+import 'maplibre-gl/dist/maplibre-gl.css'
+import {
+  Download,
+  Layers,
+  MapPin,
+  MousePointer2,
+  PenLine,
+  Printer,
+  RotateCcw,
+  Square,
+} from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { useAuth } from '@/features/auth/auth-context'
+import {
+  downloadLayerExport,
+  useAreaAnalysis,
+  useGisLayers,
+  useWithinAnalysis,
+  type AnalysisResult,
+  type GisLayer,
+} from './api'
+import { Button } from '@/shared/ui/Button'
+import { useToast } from '@/shared/ui/toast-context'
+
+const OSM_STYLE = {
+  version: 8,
+  glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
+  sources: {
+    osm: {
+      type: 'raster',
+      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+      tileSize: 256,
+      attribution: '© OpenStreetMap contributors',
+    },
+  },
+  layers: [
+    { id: 'background', type: 'background', paint: { 'background-color': '#dbe7f0' } },
+    { id: 'osm', type: 'raster', source: 'osm' },
+  ],
+} as never
+
+const SATELLITE_STYLE = {
+  version: 8,
+  glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
+  sources: {
+    satellite: {
+      type: 'raster',
+      tiles: [
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      ],
+      tileSize: 256,
+      attribution: 'Esri World Imagery',
+    },
+  },
+  layers: [
+    { id: 'background', type: 'background', paint: { 'background-color': '#0b1f3a' } },
+    { id: 'satellite', type: 'raster', source: 'satellite' },
+  ],
+} as never
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? '').replace(
+    /[&<>"']/g,
+    (character) =>
+      ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      })[character] ?? character,
+  )
+}
+
+const selectClass =
+  'h-9 w-full rounded-md border border-navy-200 bg-white px-2 text-sm text-navy-900 focus:border-accent-500 focus:ring-2 focus:ring-accent-100'
+
+function layerQuery(filter: string | null, bbox: string | null) {
+  const params = new URLSearchParams()
+  if (filter) params.set('filter', filter)
+  if (bbox) params.set('bbox', bbox)
+  return params.toString()
+}
+
+function tileUrl(
+  layer: GisLayer,
+  filter: string | null,
+  filterField: string,
+  bbox: string | null,
+) {
+  const applies =
+    Boolean(filter) && layer.popup_fields.some((field) => field.name === filterField)
+  const query = layerQuery(applies ? filter : null, bbox)
+  if (!query) return layer.tiles_url
+  const separator = layer.tiles_url.includes('?') ? '&' : '?'
+  return `${layer.tiles_url}${separator}${query}`
+}
+
+export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
+  const auth = useAuth()
+  const [searchParams] = useSearchParams()
+  const focusDataset = searchParams.get('dataset')
+  const layers = useGisLayers(publicMode)
+  const areaAnalysis = useAreaAnalysis()
+  const withinAnalysis = useWithinAnalysis()
+  const { pushToast } = useToast()
+
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const mapRef = useRef<MapLibreMap | null>(null)
+  const trackedRef = useRef<string[]>([])
+  const selectedRef = useRef<string[]>([])
+  const tokenRef = useRef<string | null>(null)
+  const [ready, setReady] = useState(false)
+  const [base, setBase] = useState<'osm' | 'satellite'>('osm')
+  const [selected, setSelected] = useState<string[]>([])
+  const [opacities, setOpacities] = useState<Record<string, number>>({})
+  const [filterField, setFilterField] = useState('')
+  const [appliedField, setAppliedField] = useState('')
+  const [filterOp, setFilterOp] = useState('eq')
+  const [filterValue, setFilterValue] = useState('')
+  const [filter, setFilter] = useState<string | null>(null)
+  const [bbox, setBbox] = useState<string | null>(null)
+  const [drawMode, setDrawMode] = useState(false)
+  const [area, setArea] = useState<Record<string, unknown> | null>(null)
+  const [areaResult, setAreaResult] = useState<AnalysisResult | null>(null)
+  const [withinResult, setWithinResult] = useState<AnalysisResult | null>(null)
+  const [wmsUrl, setWmsUrl] = useState('')
+  const [wmsLayer, setWmsLayer] = useState('')
+  const [wmsAdded, setWmsAdded] = useState(false)
+  const [wmsOptions, setWmsOptions] = useState<{ name: string; title: string }[]>([])
+  const [wmsLoading, setWmsLoading] = useState(false)
+  const [wmsMessage, setWmsMessage] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  selectedRef.current = selected
+  tokenRef.current = auth.accessToken
+  const areaAnalysisRef = useRef(areaAnalysis)
+  const withinAnalysisRef = useRef(withinAnalysis)
+  areaAnalysisRef.current = areaAnalysis
+  withinAnalysisRef.current = withinAnalysis
+
+  const activeLayers = useMemo(
+    () => (layers.data ?? []).filter((layer) => selected.includes(layer.dataset_id)),
+    [layers.data, selected],
+  )
+  const primary = activeLayers[0] ?? null
+  const popupFields = activeLayers[0]?.popup_fields ?? []
+
+  useEffect(() => {
+    if (!layers.data?.length) return
+    setSelected((current) =>
+      current.length ? current : layers.data!.slice(0, 2).map((layer) => layer.dataset_id),
+    )
+  }, [layers.data])
+
+  useEffect(() => {
+    if (!focusDataset || !layers.data?.some((layer) => layer.dataset_id === focusDataset)) return
+    setSelected([focusDataset])
+  }, [focusDataset, layers.data])
+
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return
+    const map = new maplibregl.Map({
+      container: containerRef.current,
+      style: OSM_STYLE,
+      center: [-74.1, 4.6],
+      zoom: 6,
+      canvasContextAttributes: { preserveDrawingBuffer: true },
+      transformRequest: (url) => {
+        if (url.includes('/api/v1/gis/') && tokenRef.current) {
+          return { url, headers: { Authorization: `Bearer ${tokenRef.current}` } }
+        }
+        if (url.includes('/api/v1/gis/')) {
+          const impersonation = window.sessionStorage.getItem('nexo.impersonation_token')
+          if (impersonation) return { url, headers: { 'X-Impersonation-Token': impersonation } }
+        }
+        return { url }
+      },
+    })
+    map.addControl(new maplibregl.NavigationControl(), 'top-right')
+    map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
+    map.on('load', () => setReady(true))
+    map.on('error', (event) => {
+      const sourceId = (event as { sourceId?: string }).sourceId
+      if (sourceId?.startsWith('gis-')) {
+        setError('No se pudo cargar una tesela. Revisa la capa o reintenta.')
+      }
+    })
+    map.on('click', (event) => {
+      const layerIds = selectedRef.current.flatMap((id) =>
+        (map.getStyle().layers ?? [])
+          .filter((layer) => layer.id.startsWith(`${id}-`) && layer.type !== 'line')
+          .map((layer) => layer.id),
+      )
+      const features = map.queryRenderedFeatures(event.point, { layers: layerIds })
+      const feature = features[0]
+      if (!feature) return
+      const properties = Object.fromEntries(
+        Object.entries(feature.properties ?? {}).filter(([key]) => key !== '__id'),
+      )
+      const rows = Object.entries(properties)
+        .map(
+          ([key, value]) =>
+            `<div style="display:flex;gap:8px;font-size:12px"><strong style="color:#0b1f3a">${escapeHtml(key)}</strong><span style="color:#475569">${escapeHtml(value)}</span></div>`,
+        )
+        .join('')
+      new maplibregl.Popup({ closeButton: true, maxWidth: '320px' })
+        .setLngLat(event.lngLat)
+        .setHTML(`<div style="font-family:system-ui;display:grid;gap:4px">${rows}</div>`)
+        .addTo(map)
+    })
+    mapRef.current = map
+    return () => {
+      map.remove()
+      mapRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    for (const id of trackedRef.current) {
+      if (map.getLayer(id)) map.removeLayer(id)
+      if (map.getSource(id)) map.removeSource(id)
+    }
+    trackedRef.current = []
+    for (const layer of activeLayers) {
+      const sourceId = `gis-${layer.dataset_id}`
+      if (!map.getSource(sourceId)) {
+        map.addSource(sourceId, {
+          type: 'vector',
+          tiles: [tileUrl(layer, filter, appliedField, bbox)],
+          minzoom: 0,
+          maxzoom: 20,
+        })
+        trackedRef.current.push(sourceId)
+      }
+      layer.layers.forEach((spec, index) => {
+        const style = {
+          ...spec,
+          id: `${layer.dataset_id}-${index}`,
+          source: sourceId,
+        } as Record<string, unknown>
+        const paint = { ...((style.paint as Record<string, unknown> | undefined) ?? {}) }
+        const opacity = opacities[layer.dataset_id] ?? layer.opacity
+        for (const key of ['fill-opacity', 'line-opacity', 'circle-opacity']) {
+          if (key in paint) paint[key] = opacity
+        }
+        style.paint = paint
+        const layerId = style.id as string
+        if (map.getLayer(layerId)) map.removeLayer(layerId)
+        map.addLayer(style as never)
+        trackedRef.current.push(layerId)
+      })
+    }
+  }, [activeLayers, filter, appliedField, bbox, ready, opacities])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    setReady(false)
+    map.setStyle(base === 'osm' ? OSM_STYLE : SATELLITE_STYLE)
+    map.once('styledata', () => {
+      trackedRef.current = []
+      setReady(true)
+    })
+  }, [base])
+
+  function toggleLayer(layer: GisLayer) {
+    setSelected((current) =>
+      current.includes(layer.dataset_id)
+        ? current.filter((id) => id !== layer.dataset_id)
+        : [...current, layer.dataset_id],
+    )
+  }
+
+  function applyFilter(event: FormEvent) {
+    event.preventDefault()
+    if (!filterField || !filterValue) {
+      setFilter(null)
+      return
+    }
+    setAppliedField(filterField)
+    setFilter(`${filterField}:${filterOp}:${filterValue}`)
+  }
+
+  function clearArea() {
+    const map = mapRef.current
+    setArea(null)
+    setAreaResult(null)
+    setWithinResult(null)
+    setBbox(null)
+    if (map?.getLayer('draw-area-fill')) map.removeLayer('draw-area-fill')
+    if (map?.getLayer('draw-area-line')) map.removeLayer('draw-area-line')
+    if (map?.getSource('draw-area')) map.removeSource('draw-area')
+  }
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !drawMode) return
+    map.dragPan.disable()
+    let start: maplibregl.LngLat | null = null
+    const setGeometry = (geometry: Record<string, unknown>) => {
+      const source = map.getSource('draw-area') as maplibregl.GeoJSONSource | undefined
+      if (source) source.setData(geometry as never)
+      else {
+        map.addSource('draw-area', { type: 'geojson', data: geometry as never })
+        map.addLayer({
+          id: 'draw-area-fill',
+          type: 'fill',
+          source: 'draw-area',
+          paint: { 'fill-color': '#1f8a70', 'fill-opacity': 0.15 },
+        })
+        map.addLayer({
+          id: 'draw-area-line',
+          type: 'line',
+          source: 'draw-area',
+          paint: { 'line-color': '#1f8a70', 'line-width': 2, 'line-dasharray': [2, 1] },
+        })
+      }
+    }
+    const bounds = (a: maplibregl.LngLat, b: maplibregl.LngLat) => ({
+      minx: Math.min(a.lng, b.lng),
+      miny: Math.min(a.lat, b.lat),
+      maxx: Math.max(a.lng, b.lng),
+      maxy: Math.max(a.lat, b.lat),
+    })
+    const onDown = (event: MapMouseEvent) => {
+      start = event.lngLat
+    }
+    const onMove = (event: MapMouseEvent) => {
+      if (!start) return
+      const b = bounds(start, event.lngLat)
+      setGeometry({
+        type: 'Polygon',
+        coordinates: [
+          [
+            [b.minx, b.miny],
+            [b.maxx, b.miny],
+            [b.maxx, b.maxy],
+            [b.minx, b.maxy],
+            [b.minx, b.miny],
+          ],
+        ],
+      })
+    }
+    const onUp = (event: MapMouseEvent) => {
+      if (!start) return
+      const b = bounds(start, event.lngLat)
+      start = null
+      const geometry = {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [b.minx, b.miny],
+            [b.maxx, b.miny],
+            [b.maxx, b.maxy],
+            [b.minx, b.maxy],
+            [b.minx, b.miny],
+          ],
+        ],
+      }
+      setGeometry(geometry)
+      setArea(geometry)
+      setBbox(`${b.minx},${b.miny},${b.maxx},${b.maxy}`)
+      setDrawMode(false)
+      void areaAnalysisRef.current
+        .mutateAsync(geometry)
+        .then(setAreaResult)
+        .catch((exc) => setError(exc instanceof Error ? exc.message : 'Análisis falló.'))
+      if (primary) {
+        void withinAnalysisRef.current
+          .mutateAsync({ datasetId: primary.dataset_id, geometry })
+          .then(setWithinResult)
+          .catch(() => setWithinResult(null))
+      }
+    }
+    map.on('mousedown', onDown)
+    map.on('mousemove', onMove)
+    map.on('mouseup', onUp)
+    return () => {
+      map.off('mousedown', onDown)
+      map.off('mousemove', onMove)
+      map.off('mouseup', onUp)
+      map.dragPan.enable()
+    }
+  }, [drawMode, primary])
+
+  async function loadWmsCapabilities() {
+    const url = wmsPreview
+    if (!url) return
+    setWmsLoading(true)
+    setWmsMessage(null)
+    try {
+      const response = await auth.request(
+        `/api/v1/gis/wms/capabilities?url=${encodeURIComponent(url)}`,
+      )
+      if (!response.ok) throw new Error('El servicio WMS rechazó GetCapabilities.')
+      const xml = new DOMParser().parseFromString(await response.text(), 'application/xml')
+      if (xml.querySelector('parsererror')) throw new Error('Respuesta XML inválida.')
+      const options = Array.from(xml.getElementsByTagName('Layer'))
+        .map((node) => {
+          const name =
+            node.getElementsByTagName('Name')[0]?.textContent?.trim() ?? ''
+          const title =
+            node.getElementsByTagName('Title')[0]?.textContent?.trim() ?? name
+          return name ? { name, title } : null
+        })
+        .filter((item): item is { name: string; title: string } => item !== null)
+      setWmsOptions(options)
+      if (options[0]) setWmsLayer(options[0].name)
+      setWmsMessage(
+        options.length ? `${options.length} capas disponibles.` : 'Sin capas en el servicio.',
+      )
+    } catch (exc) {
+      setWmsOptions([])
+      setWmsMessage(exc instanceof Error ? exc.message : 'No se pudieron leer las capacidades.')
+    } finally {
+      setWmsLoading(false)
+    }
+  }
+
+  function addWms() {
+    const map = mapRef.current
+    if (!map || !wmsUrl || !wmsLayer) return
+    const sep = wmsUrl.includes('?') ? '&' : '?'
+    const getMap = `${wmsUrl}${sep}SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&BBOX={bbox-epsg-3857}&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=true&LAYERS=${encodeURIComponent(wmsLayer)}`
+    const encoded = encodeURIComponent(getMap).replace(
+      '%7Bbbox-epsg-3857%7D',
+      '{bbox-epsg-3857}',
+    )
+    const proxy = `/api/v1/gis/wms/proxy?url=${encoded}`
+    if (map.getLayer('wms-external')) map.removeLayer('wms-external')
+    if (map.getSource('wms-external')) map.removeSource('wms-external')
+    map.addSource('wms-external', { type: 'raster', tiles: [proxy], tileSize: 256 })
+    map.addLayer({ id: 'wms-external', type: 'raster', source: 'wms-external', paint: { 'raster-opacity': 0.8 } })
+    setWmsAdded(true)
+    pushToast({ title: 'Capa WMS agregada', variant: 'success' })
+  }
+
+  function downloadPng() {
+    const map = mapRef.current
+    if (!map) return
+    const canvas = map.getCanvas()
+    const footer = 92
+    const output = document.createElement('canvas')
+    output.width = canvas.width
+    output.height = canvas.height + footer
+    const context = output.getContext('2d')
+    if (!context) return
+    context.drawImage(canvas, 0, 0)
+    context.fillStyle = '#ffffff'
+    context.fillRect(0, canvas.height, output.width, footer)
+    context.fillStyle = '#0b1f3a'
+    context.font = '600 16px system-ui'
+    context.fillText('NEXO — Mapa territorial', 16, canvas.height + 26)
+    context.font = '12px system-ui'
+    context.fillStyle = '#475569'
+    context.fillText(new Date().toLocaleString('es-MX'), 16, canvas.height + 44)
+    const legend = activeLayers.flatMap((layer) =>
+      layer.legend.map((entry) => `${layer.name}: ${entry.label}`),
+    )
+    context.fillText(legend.slice(0, 4).join(' · ') || 'Sin leyenda', 16, canvas.height + 62)
+    context.fillText(
+      `Atribución: ${activeLayers.map((layer) => layer.attribution).join(' · ') || 'NEXO'}`,
+      16,
+      canvas.height + 80,
+    )
+    const link = document.createElement('a')
+    link.href = output.toDataURL('image/png')
+    link.download = 'mapa-nexo.png'
+    link.click()
+  }
+
+  async function downloadPdf() {
+    const map = mapRef.current
+    if (!map) return
+    const { jsPDF } = await import('jspdf')
+    const image = map.getCanvas().toDataURL('image/png')
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
+    pdf.setFontSize(16)
+    pdf.text('NEXO — Mapa territorial', 14, 16)
+    pdf.setFontSize(9)
+    pdf.text(new Date().toLocaleString('es-MX'), 14, 22)
+    pdf.addImage(image, 'PNG', 14, 28, 268, 150)
+    let y = 184
+    pdf.text(`Atribución: ${activeLayers.map((layer) => layer.attribution).join(' · ') || 'NEXO'}`, 14, y)
+    y += 5
+    const legend = activeLayers.flatMap((layer) =>
+      layer.legend.map((entry) => `${layer.name}: ${entry.label} (${entry.color})`),
+    )
+    for (const entry of legend.slice(0, 8)) {
+      pdf.text(entry, 14, y)
+      y += 4
+    }
+    pdf.save('mapa-nexo.pdf')
+  }
+
+  async function exportLayer(format: string) {
+    if (!primary) return
+    try {
+      await downloadLayerExport(
+        auth.request,
+        primary.dataset_id,
+        format,
+        filter ? [filter] : [],
+        bbox,
+      )
+    } catch (exc) {
+      setError(exc instanceof Error ? exc.message : 'No se pudo exportar.')
+    }
+  }
+
+  const mapError = error ?? (layers.error instanceof Error ? layers.error.message : null)
+  const wmsSep = wmsUrl.includes('?') ? '&' : '?'
+  const wmsPreview = wmsUrl
+    ? `${wmsUrl}${wmsSep}SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities`
+    : ''
+
+  return (
+    <div className="space-y-4">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs uppercase tracking-widest text-navy-400">Visor</p>
+          <h2 className="text-2xl font-bold text-navy-900">Mapa territorial</h2>
+          <p className="mt-1 text-sm text-navy-500">
+            Capas desde metadatos, teselas MVT y análisis espacial acotado.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <select
+            className={selectClass}
+            value={base}
+            onChange={(event) => setBase(event.target.value as 'osm' | 'satellite')}
+          >
+            <option value="osm">OpenStreetMap</option>
+            <option value="satellite">Satélite</option>
+          </select>
+          <Button size="sm" variant="secondary" onClick={downloadPng}>
+            <Download className="h-4 w-4" aria-hidden />
+            PNG
+          </Button>
+          <Button size="sm" variant="secondary" onClick={() => void downloadPdf()}>
+            <Printer className="h-4 w-4" aria-hidden />
+            PDF
+          </Button>
+        </div>
+      </header>
+
+      {mapError ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-md bg-red-50 p-3 text-sm text-red-700">
+          <span>{mapError}</span>
+          {layers.isError ? (
+            <Button size="sm" variant="secondary" onClick={() => void layers.refetch()}>
+              Reintentar
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
+        <aside className="space-y-3">
+          <section className="rounded-xl bg-white p-4 shadow-card">
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-navy-900">
+              <Layers className="h-4 w-4 text-plaza-600" aria-hidden />
+              Capas
+            </h3>
+            {layers.isLoading ? <p className="text-xs text-navy-500">Cargando…</p> : null}
+            {!layers.isLoading && !layers.isError && (layers.data ?? []).length === 0 ? (
+              <p className="text-xs text-navy-500">
+                No hay capas geoespaciales publicadas todavía.
+              </p>
+            ) : null}
+            <ul className="space-y-1">
+              {(layers.data ?? []).map((layer) => (
+                <li key={layer.dataset_id}>
+                  <label className="flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-navy-50">
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(layer.dataset_id)}
+                      onChange={() => toggleLayer(layer)}
+                    />
+                    <span className="flex-1 text-navy-700">{layer.name}</span>
+                    <span className="text-[10px] text-navy-400">{layer.geometry_type}</span>
+                  </label>
+                  {selected.includes(layer.dataset_id) ? (
+                    <div className="ml-6 flex items-center gap-2 px-2 pb-1">
+                      <span className="text-[10px] text-navy-400">Opacidad</span>
+                      <input
+                        type="range"
+                        min={0.1}
+                        max={1}
+                        step={0.1}
+                        value={opacities[layer.dataset_id] ?? layer.opacity}
+                        onChange={(event) =>
+                          setOpacities((current) => ({
+                            ...current,
+                            [layer.dataset_id]: Number(event.target.value),
+                          }))
+                        }
+                      />
+                    </div>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="rounded-xl bg-white p-4 shadow-card">
+            <h3 className="mb-2 text-sm font-bold text-navy-900">Filtro global</h3>
+            <form className="space-y-2" onSubmit={applyFilter}>
+              <select
+                className={selectClass}
+                value={filterField}
+                onChange={(event) => setFilterField(event.target.value)}
+              >
+                <option value="">Campo…</option>
+                {popupFields.map((field) => (
+                  <option key={field.name} value={field.name}>
+                    {field.label}
+                  </option>
+                ))}
+              </select>
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  className={selectClass}
+                  value={filterOp}
+                  onChange={(event) => setFilterOp(event.target.value)}
+                >
+                  <option value="eq">igual</option>
+                  <option value="contains">contiene</option>
+                  <option value="gte">≥</option>
+                  <option value="lte">≤</option>
+                </select>
+                <input
+                  className={selectClass}
+                  value={filterValue}
+                  onChange={(event) => setFilterValue(event.target.value)}
+                  placeholder="valor"
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" type="submit" className="flex-1">
+                  Aplicar
+                </Button>
+                <Button
+                  size="sm"
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setFilter(null)
+                    setFilterValue('')
+                    setAppliedField('')
+                  }}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+                </Button>
+              </div>
+            </form>
+          </section>
+
+          {!publicMode ? (
+            <>
+          <section className="rounded-xl bg-white p-4 shadow-card">
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-navy-900">
+              <MousePointer2 className="h-4 w-4 text-plaza-600" aria-hidden />
+              Área de análisis
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant={drawMode ? 'primary' : 'secondary'}
+                onClick={() => setDrawMode((current) => !current)}
+              >
+                <Square className="h-3.5 w-3.5" aria-hidden />
+                {drawMode ? 'Dibuja en el mapa…' : 'Dibujar rectángulo'}
+              </Button>
+              {area ? (
+                <Button size="sm" variant="ghost" onClick={clearArea}>
+                  Quitar área
+                </Button>
+              ) : null}
+            </div>
+            {areaResult ? (
+              <p className="mt-2 text-xs text-navy-600">
+                Área: {Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 }).format(areaResult.area ?? 0)} m² · Perímetro:{' '}
+                {Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 }).format(areaResult.perimeter ?? 0)} m
+              </p>
+            ) : null}
+            {withinResult ? (
+              <p className="text-xs text-navy-600">Features dentro: {withinResult.count ?? 0}</p>
+            ) : null}
+            {withinResult?.items?.length ? (
+              <div className="mt-2 max-h-40 overflow-auto text-xs">
+                <table className="w-full text-left">
+                  <tbody>
+                    {withinResult.items.slice(0, 20).map((item) => (
+                      <tr key={item.id} className="border-b border-navy-50">
+                        <td className="py-1 font-mono text-[10px]">
+                          {Object.values(item.attributes)[0]?.toString() ?? item.id.slice(0, 8)}
+                        </td>
+                        <td className="py-1 text-navy-500">
+                          {Object.values(item.attributes).slice(1, 3).join(' · ')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
+          </section>
+
+          <section className="rounded-xl bg-white p-4 shadow-card">
+            <h3 className="mb-2 text-sm font-bold text-navy-900">Exportar capa</h3>
+            <div className="flex flex-wrap gap-2">
+              {['geojson', 'kml', 'shapefile'].map((format) => (
+                <Button
+                  key={format}
+                  size="sm"
+                  variant="secondary"
+                  disabled={!primary}
+                  onClick={() => void exportLayer(format)}
+                >
+                  {format === 'shapefile' ? 'SHP' : format.toUpperCase()}
+                </Button>
+              ))}
+            </div>
+          </section>
+
+          <section className="rounded-xl bg-white p-4 shadow-card">
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-navy-900">
+              <PenLine className="h-4 w-4 text-plaza-600" aria-hidden />
+              WMS externo
+            </h3>
+            <input
+              className={selectClass}
+              placeholder="https://servicio/wms"
+              value={wmsUrl}
+              onChange={(event) => setWmsUrl(event.target.value)}
+            />
+            {wmsOptions.length ? (
+              <select
+                className={`${selectClass} mt-2`}
+                value={wmsLayer}
+                onChange={(event) => setWmsLayer(event.target.value)}
+              >
+                {wmsOptions.map((option) => (
+                  <option key={option.name} value={option.name}>
+                    {option.title}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                className={`${selectClass} mt-2`}
+                placeholder="nombre de capa"
+                value={wmsLayer}
+                onChange={(event) => setWmsLayer(event.target.value)}
+              />
+            )}
+            {wmsPreview ? (
+              <p className="mt-1 break-all text-[10px] text-navy-400">{wmsPreview}</p>
+            ) : null}
+            {wmsMessage ? <p className="mt-1 text-[10px] text-navy-500">{wmsMessage}</p> : null}
+            <div className="mt-2 flex gap-2">
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={!wmsUrl || wmsLoading}
+                onClick={() => void loadWmsCapabilities()}
+              >
+                {wmsLoading ? 'Leyendo…' : 'Leer capas'}
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                className="flex-1"
+                disabled={!wmsUrl || !wmsLayer}
+                onClick={addWms}
+              >
+                {wmsAdded ? 'Agregar otra capa WMS' : 'Agregar WMS'}
+              </Button>
+            </div>
+            <p className="mt-1 text-[10px] text-navy-400">
+              El host debe estar en la allowlist del backend.
+            </p>
+          </section>
+            </>
+          ) : null}
+        </aside>
+
+        <div className="relative h-[70vh] overflow-hidden rounded-xl border border-navy-100 bg-navy-50 shadow-card">
+          <div ref={containerRef} className="h-full w-full" />
+          {activeLayers.length > 0 ? (
+            <div className="absolute bottom-4 right-4 rounded-lg bg-white/95 p-3 text-xs shadow-card">
+              <p className="mb-1 flex items-center gap-1 font-bold text-navy-900">
+                <MapPin className="h-3.5 w-3.5 text-plaza-600" aria-hidden />
+                Leyenda
+              </p>
+              {activeLayers.slice(0, 3).map((layer) => (
+                <div key={layer.dataset_id} className="mb-1">
+                  <p className="text-[10px] font-semibold text-navy-600">{layer.name}</p>
+                  {layer.legend.slice(0, 5).map((entry) => (
+                    <span key={`${layer.dataset_id}-${entry.label}`} className="flex items-center gap-1">
+                      <span
+                        className="inline-block h-2 w-2 rounded-full"
+                        style={{ backgroundColor: entry.color }}
+                      />
+                      {entry.label}
+                    </span>
+                  ))}
+                </div>
+              ))}
+              <p className="mt-1 text-[9px] text-navy-400">
+                {activeLayers.map((layer) => layer.attribution).join(' · ')}
+              </p>
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  )
+}
