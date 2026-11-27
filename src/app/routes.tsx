@@ -4,7 +4,6 @@ import { AppLayout } from './layouts/AppLayout'
 import { PublicLayout } from './layouts/PublicLayout'
 import { Home } from './pages/Home'
 import { NotFound } from './pages/NotFound'
-import { Placeholder } from './pages/Placeholder'
 import { PlatformTenantsPage } from '@/features/platform/PlatformTenantsPage'
 import { PlatformAuditPage } from '@/features/platform/PlatformAuditPage'
 import { LoginPage } from '@/features/auth/LoginPage'
@@ -27,6 +26,7 @@ import { DatasetDetailPage } from '@/features/catalog/DatasetDetailPage'
 import { SchemaBuilderPage } from '@/features/catalog/SchemaBuilderPage'
 import { RecordsPage } from '@/features/records/RecordsPage'
 import { IngestionWizardPage } from '@/features/ingestion/IngestionWizardPage'
+import { IngestionOverviewPage } from '@/features/ingestion/IngestionOverviewPage'
 import { GovernanceListPage } from '@/features/governance/GovernanceListPage'
 import { GovernanceDetailPage } from '@/features/governance/GovernanceDetailPage'
 import { AnalyticsListPage } from '@/features/analytics/AnalyticsListPage'
@@ -184,10 +184,9 @@ export const router = createBrowserRouter([
       {
         path: 'ingestion',
         element: (
-          <Placeholder
-            title="Ingesta"
-            description="Carga de archivos, mapeo y validación de datos."
-          />
+          <RequirePermission permission="dataset:read">
+            <IngestionOverviewPage />
+          </RequirePermission>
         ),
       },
       {
@@ -280,24 +279,8 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="tenants" replace /> },
       { path: 'tenants', element: <PlatformTenantsPage /> },
-      {
-        path: 'organizacion',
-        element: (
-          <Placeholder
-            title="Organización"
-            description="Branding, límites, usuarios y dependencias del tenant."
-          />
-        ),
-      },
-      {
-        path: 'permisos',
-        element: (
-          <Placeholder
-            title="Permisos"
-            description="Roles, matriz de permisos y ACL por dataset."
-          />
-        ),
-      },
+      { path: 'organizacion', element: <Navigate to="tenants" replace /> },
+      { path: 'permisos', element: <Navigate to="tenants" replace /> },
       { path: 'auditoria', element: <PlatformAuditPage /> },
     ],
   },

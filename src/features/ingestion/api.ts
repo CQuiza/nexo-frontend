@@ -37,6 +37,25 @@ export function useJob(datasetId: string | undefined, jobId: string | null) {
   })
 }
 
+export function useIngestionJobs(datasetId?: string) {
+  const auth = useAuth()
+  const params = datasetId ? `?dataset_id=${encodeURIComponent(datasetId)}` : ''
+  return useQuery({
+    queryKey: ['ingestion', 'jobs', datasetId ?? 'all'],
+    queryFn: async () => {
+      const response = await auth.request(`/api/v1/ingestion/jobs${params}`)
+      if (!response.ok) throw new Error(await problem(response))
+      return (await response.json()) as IngestionJob[]
+    },
+    refetchInterval: (query) => {
+      const jobs = query.state.data as IngestionJob[] | undefined
+      return jobs?.some((job) => job.status === 'queued' || job.status === 'running')
+        ? 3000
+        : false
+    },
+  })
+}
+
 export function useCreateAndUpload(datasetId: string | undefined) {
   const auth = useAuth()
   const queryClient = useQueryClient()
@@ -57,19 +76,15 @@ export function useCreateAndUpload(datasetId: string | undefined) {
         job: IngestionJob
         upload_url: string
       }
-      const uploadUrl = payload.upload_url
-      const upload = uploadUrl.startsWith('/api/')
-        ? await auth.request(uploadUrl, {
-            method: 'PUT',
-            headers: { 'Content-Type': file.type || 'application/octet-stream' },
-            body: file,
-          })
-        : await fetch(uploadUrl, {
-            method: 'PUT',
-            headers: { 'Content-Type': file.type || 'application/octet-stream' },
-            body: file,
-          })
-      if (!upload.ok) throw new Error('No se pudo subir el archivo al almacenamiento.')
+      const upload = await auth.request(
+        `/api/v1/ingestion/jobs/${payload.job.id}/upload`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': file.type || 'application/octet-stream' },
+          body: file,
+        },
+      )
+      if (!upload.ok) throw new Error(await problem(upload))
       const confirmed = await auth.request(
         `/api/v1/ingestion/jobs/${payload.job.id}/confirm`,
         { method: 'POST' },
@@ -132,6 +147,7 @@ export function useCancelJob(datasetId: string | undefined) {
     },
     onSuccess: (job) => {
       void queryClient.invalidateQueries({ queryKey: ['ingestion', 'job', datasetId, job.id] })
+      void queryClient.invalidateQueries({ queryKey: ['ingestion', 'jobs'] })
     },
   })
 }

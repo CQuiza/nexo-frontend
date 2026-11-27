@@ -930,7 +930,8 @@ export interface paths {
         get: operations["get_version_api_v1_catalog_versions__version_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Descartar versión en borrador */
+        delete: operations["discard_draft_api_v1_catalog_versions__version_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1151,8 +1152,8 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Subida directa (solo pruebas) */
-        put: operations["upload_memory_api_v1_ingestion_jobs__job_id__upload_put"];
+        /** Subir archivo por la API */
+        put: operations["upload_direct_api_v1_ingestion_jobs__job_id__upload_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3958,6 +3959,8 @@ export interface components {
         TotpResetRequest: {
             /** Password */
             password: string;
+            /** Reason */
+            reason: string;
             /** User Id */
             user_id?: string | null;
         };
@@ -6130,6 +6133,37 @@ export interface operations {
             };
         };
     };
+    discard_draft_api_v1_catalog_versions__version_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     update_schema_api_v1_catalog_versions__version_id__schema_put: {
         parameters: {
             query?: never;
@@ -6637,7 +6671,7 @@ export interface operations {
             };
         };
     };
-    upload_memory_api_v1_ingestion_jobs__job_id__upload_put: {
+    upload_direct_api_v1_ingestion_jobs__job_id__upload_put: {
         parameters: {
             query?: never;
             header?: never;
@@ -6655,7 +6689,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        [key: string]: string;
+                        [key: string]: string | number;
                     };
                 };
             };

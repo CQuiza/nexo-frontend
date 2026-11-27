@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { BookOpen, Database, LayoutDashboard, MapPinned } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { usePublicPortal } from '@/features/public/api'
+import { useAuth, usePlatformAuth } from '@/features/auth/auth-context'
 
 const links = [
   { to: '/catalogo', label: 'Catálogo', icon: Database },
@@ -12,11 +13,22 @@ const links = [
 
 export function PublicLayout() {
   const portal = usePublicPortal()
+  const tenantAuth = useAuth()
+  const platformAuth = usePlatformAuth()
   const branding = portal.data?.tenant.branding
   const name = branding?.name ?? 'NEXO'
   const primary = branding?.primary_color ?? '#0b1f3a'
   const accent = branding?.accent_color ?? '#1f8a70'
   const logo = branding?.logo_url
+  const accessLinks = [
+    ...(tenantAuth.isAuthenticated
+      ? [{ to: '/gestion/catalogo', label: 'Gestión' }]
+      : []),
+    ...(platformAuth.isAuthenticated
+      ? [{ to: '/admin/tenants', label: 'Consola' }]
+      : []),
+  ]
+  if (accessLinks.length === 0) accessLinks.push({ to: '/login', label: 'Ingresar' })
 
   useEffect(() => {
     if (!branding?.favicon_url) return
@@ -74,12 +86,17 @@ export function PublicLayout() {
               </NavLink>
             ))}
           </nav>
-          <Link
-            to="/admin"
-            className="rounded-md border border-navy-200 px-3 py-2 text-sm font-semibold text-navy-700 hover:bg-navy-50"
-          >
-            Administración
-          </Link>
+          <div className="flex items-center gap-2">
+            {accessLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                className="rounded-md border border-navy-200 px-3 py-2 text-sm font-semibold text-navy-700 hover:bg-navy-50"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
         </div>
       </header>
 

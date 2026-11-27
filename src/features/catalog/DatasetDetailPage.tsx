@@ -13,6 +13,7 @@ import {
   Send,
   Table2,
   Tag,
+  Trash2,
   UploadCloud,
 } from 'lucide-react'
 import { useAuth } from '@/features/auth/auth-context'
@@ -21,6 +22,7 @@ import {
   useCategories,
   useCreateVersion,
   useDataset,
+  useDiscardVersion,
   usePublishVersion,
   type DatasetField,
   type VersionSummary,
@@ -59,6 +61,7 @@ export function DatasetDetailPage() {
   const dependencies = useDependencies()
   const categories = useCategories()
   const createVersion = useCreateVersion(datasetId)
+  const discardVersion = useDiscardVersion()
   const publish = usePublishVersion()
   const archive = useArchiveDataset(datasetId)
   const { pushToast } = useToast()
@@ -117,6 +120,24 @@ export function DatasetDetailPage() {
       pushToast({ title: `Versión ${draft.version_number} publicada`, variant: 'success' })
     } catch (exc) {
       setActionError(exc instanceof Error ? exc.message : 'No se pudo publicar.')
+    }
+  }
+
+  async function discardDraft() {
+    if (
+      !draft ||
+      !window.confirm(
+        `¿Descartar el borrador v${draft.version_number}? Esta acción no se puede deshacer.`,
+      )
+    ) {
+      return
+    }
+    setActionError(null)
+    try {
+      await discardVersion.mutateAsync(draft.id)
+      pushToast({ title: `Borrador v${draft.version_number} descartado`, variant: 'success' })
+    } catch (exc) {
+      setActionError(exc instanceof Error ? exc.message : 'No se pudo descartar el borrador.')
     }
   }
 
@@ -266,6 +287,16 @@ export function DatasetDetailPage() {
             <Button onClick={() => void publishDraft()} loading={publish.isPending}>
               <Send className="h-4 w-4" aria-hidden />
               Publicar v{draft.version_number}
+            </Button>
+          ) : null}
+          {draft && canWrite ? (
+            <Button
+              variant="ghost"
+              onClick={() => void discardDraft()}
+              loading={discardVersion.isPending}
+            >
+              <Trash2 className="h-4 w-4" aria-hidden />
+              Descartar borrador
             </Button>
           ) : null}
           {canWrite && dataset.status === 'active' ? (

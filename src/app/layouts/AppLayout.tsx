@@ -31,7 +31,7 @@ const items = [
     icon: BarChart3,
     permission: 'analytics:read',
   },
-  { to: '/gestion/ingestion', label: 'Ingesta', icon: Upload, permission: null },
+  { to: '/gestion/ingestion', label: 'Ingesta', icon: Upload, permission: 'dataset:read' },
   {
     to: '/gestion/gobernanza',
     label: 'Gobernanza',
@@ -117,7 +117,8 @@ export function AppLayout() {
             ))}
         </nav>
         <div className="mt-auto rounded-lg bg-navy-50 p-3 text-xs text-navy-500">
-          Fase 04 · Organización y RBAC
+          <p className="font-semibold text-navy-700">NEXO</p>
+          <p className="mt-0.5">Datos territoriales gobernados</p>
         </div>
       </aside>
 

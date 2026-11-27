@@ -6,6 +6,7 @@ import {
   emptyField,
   useCatalog,
   useCreateVersion,
+  useDiscardVersion,
   useDataset,
   usePublishVersion,
   useSaveSchema,
@@ -126,6 +127,7 @@ export function SchemaBuilderPage() {
   const detail = useDataset(datasetId)
   const catalog = useCatalog({ status: 'active' })
   const createVersion = useCreateVersion(datasetId)
+  const discardVersion = useDiscardVersion()
   const saveSchema = useSaveSchema(datasetId)
   const validateSchema = useValidateSchema(datasetId)
   const publish = usePublishVersion()
@@ -194,6 +196,25 @@ export function SchemaBuilderPage() {
       navigate(`/gestion/catalogo/${datasetId}/esquema?version=${draft.id}`)
     } catch (exc) {
       setMessage(exc instanceof Error ? exc.message : 'No se pudo crear el borrador.')
+    }
+  }
+
+  async function discardDraft() {
+    if (
+      !version ||
+      !window.confirm(
+        `¿Descartar el borrador v${version.version_number}? Esta acción no se puede deshacer.`,
+      )
+    ) {
+      return
+    }
+    setMessage(null)
+    try {
+      await discardVersion.mutateAsync(version.id)
+      pushToast({ title: 'Borrador descartado', variant: 'success' })
+      navigate(`/gestion/catalogo/${dataset.id}`)
+    } catch (exc) {
+      setMessage(exc instanceof Error ? exc.message : 'No se pudo descartar el borrador.')
     }
   }
 
@@ -364,6 +385,16 @@ export function SchemaBuilderPage() {
           {version.status === 'draft' && auth.hasPermission('dataset:approve') ? (
             <Button variant="secondary" onClick={() => void publishDraft()} loading={publish.isPending}>
               Publicar
+            </Button>
+          ) : null}
+          {version.status === 'draft' && auth.hasPermission('dataset:write') ? (
+            <Button
+              variant="ghost"
+              onClick={() => void discardDraft()}
+              loading={discardVersion.isPending}
+            >
+              <Trash2 className="h-4 w-4" aria-hidden />
+              Descartar borrador
             </Button>
           ) : null}
         </div>

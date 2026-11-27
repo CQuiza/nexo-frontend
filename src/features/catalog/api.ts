@@ -204,6 +204,23 @@ export function useCreateVersion(datasetId: string | undefined) {
   })
 }
 
+export function useDiscardVersion() {
+  const auth = useAuth()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (versionId: string) => {
+      const response = await auth.request(`/api/v1/catalog/versions/${versionId}`, {
+        method: 'DELETE',
+      })
+      if (!response.ok) throw new Error(await problem(response))
+      return (await response.json()) as VersionSummary
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['catalog'] })
+    },
+  })
+}
+
 export function useSaveSchema(datasetId: string | undefined) {
   const auth = useAuth()
   const queryClient = useQueryClient()

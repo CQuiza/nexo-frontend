@@ -219,14 +219,29 @@ export function IngestionWizardPage() {
 
       {error ? <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
 
-      {job && ['queued', 'running'].includes(job.status) ? (
+      {job && job.status === 'running' ? (
         <section className="rounded-xl bg-white p-8 text-center shadow-card">
           <Loader2 className="mx-auto h-6 w-6 animate-spin text-plaza-600" aria-hidden />
           <p className="mt-3 text-sm text-navy-600">Procesando archivo…</p>
         </section>
       ) : null}
 
-      {step === 0 && (!job || job.status === 'cancelled') ? (
+      {job && job.status === 'queued' ? (
+        <section className="rounded-xl bg-white p-6 shadow-card">
+          <h3 className="text-base font-bold text-amber-800">Subida pendiente</h3>
+          <p className="mt-2 text-sm text-navy-600">
+            El archivo aún no se ha subido o la confirmación no se completó. Vuelve a subirlo o
+            cancela este job.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button variant="ghost" onClick={() => void cancel()}>
+              Cancelar job
+            </Button>
+          </div>
+        </section>
+      ) : null}
+
+      {step === 0 && (!job || job.status === 'cancelled' || job.status === 'queued') ? (
         <section className="rounded-xl bg-white p-6 shadow-card">
           <h3 className="mb-2 text-base font-bold text-navy-900">1. Subir archivo</h3>
           <p className="mb-4 text-sm text-navy-500">
@@ -236,6 +251,11 @@ export function IngestionWizardPage() {
           {job?.status === 'cancelled' ? (
             <p className="mb-4 rounded-md bg-amber-50 p-3 text-sm text-amber-800">
               El job anterior fue cancelado. Sube un archivo nuevo.
+            </p>
+          ) : null}
+          {job?.status === 'queued' ? (
+            <p className="mb-4 rounded-md bg-amber-50 p-3 text-sm text-amber-800">
+              La subida anterior no se completó. Vuelve a elegir el archivo para reintentarla.
             </p>
           ) : null}
           <label
@@ -517,8 +537,8 @@ export function IngestionWizardPage() {
               </Button>
             </div>
             <p className="mt-3 text-xs text-navy-400">
-              Se creará un changeset en borrador. La revisión y publicación se hacen en gobernanza
-              (fase 09).
+              Se creará un changeset en borrador. La revisión y publicación se hacen en
+              Gobernanza.
             </p>
           </section>
         </>

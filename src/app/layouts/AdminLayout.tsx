@@ -1,11 +1,9 @@
-import { Building2, Globe2, LogOut, ScrollText, ShieldCheck } from 'lucide-react'
+import { Globe2, LogOut, ScrollText } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { usePlatformAuth } from '@/features/auth/auth-context'
 
 const items = [
   { to: '/admin/tenants', label: 'Tenants', icon: Globe2 },
-  { to: '/admin/organizacion', label: 'Organización', icon: Building2 },
-  { to: '/admin/permisos', label: 'Permisos', icon: ShieldCheck },
   { to: '/admin/auditoria', label: 'Auditoría', icon: ScrollText },
 ]
 
@@ -43,7 +41,7 @@ export function AdminLayout() {
           ))}
         </nav>
         <div className="mt-auto rounded-lg bg-white/5 p-3 text-xs text-navy-300">
-          Consola de tenant y plataforma
+          Consola de plataforma
         </div>
       </aside>
 

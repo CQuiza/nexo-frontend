@@ -79,7 +79,8 @@ export function GovernanceDetailPage() {
   const canApprove = auth.hasPermission('governance:approve')
   const canSubmit = auth.hasPermission('governance:submit')
   const isAuthor = changeset?.is_author ?? false
-  const isOrgAdmin = auth.roles.includes('org_admin')
+  const isOrgAdmin = Boolean(auth.membership?.is_org_admin || auth.roles.includes('org_admin'))
+  const canManageChangeset = isAuthor || isOrgAdmin
 
   const items = useMemo(() => {
     const all = diff.data?.items ?? []
@@ -207,14 +208,14 @@ export function GovernanceDetailPage() {
               Publicar
             </Button>
           ) : null}
-          {changeset.status === 'stale' && isAuthor ? (
+          {changeset.status === 'stale' && canManageChangeset ? (
             <Button
               onClick={() => void run(() => rebase.mutateAsync(undefined), 'Changeset rebasado')}
             >
               Rebase
             </Button>
           ) : null}
-          {['rejected', 'stale'].includes(changeset.status) && isAuthor ? (
+          {['rejected', 'stale'].includes(changeset.status) && canManageChangeset ? (
             <Button
               variant="secondary"
               onClick={() => void run(() => reopen.mutateAsync(undefined), 'Changeset reabierto')}
@@ -222,7 +223,7 @@ export function GovernanceDetailPage() {
               Reabrir
             </Button>
           ) : null}
-          {['draft', 'rejected', 'stale'].includes(changeset.status) && isAuthor ? (
+          {['draft', 'rejected', 'stale'].includes(changeset.status) && canManageChangeset ? (
             <Button
               variant="ghost"
               onClick={() => void run(() => cancel.mutateAsync(undefined), 'Changeset cancelado')}
