@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import * as maplibregl from 'maplibre-gl'
+import { setWorkerUrl } from 'maplibre-gl'
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import {
@@ -24,6 +26,8 @@ import {
 } from './api'
 import { Button } from '@/shared/ui/Button'
 import { useToast } from '@/shared/ui/toast-context'
+
+setWorkerUrl(maplibreWorkerUrl)
 
 const OSM_STYLE = {
   version: 8,
