@@ -11,6 +11,7 @@ import {
   Landmark,
   Pencil,
   Send,
+  Settings2,
   Table2,
   Tag,
   Trash2,
@@ -24,6 +25,7 @@ import {
   useDataset,
   useDiscardVersion,
   usePublishVersion,
+  useUpdateDataset,
   type DatasetField,
   type VersionSummary,
 } from './api'
@@ -53,6 +55,9 @@ const typeLabels: Record<string, string> = {
   file: 'Archivo',
 }
 
+const fieldClass =
+  'h-10 w-full rounded-md border border-navy-200 px-3 text-sm text-navy-900 focus:border-accent-500 focus:ring-2 focus:ring-accent-100'
+
 export function DatasetDetailPage() {
   const { datasetId } = useParams<{ datasetId: string }>()
   const auth = useAuth()
@@ -64,8 +69,17 @@ export function DatasetDetailPage() {
   const discardVersion = useDiscardVersion()
   const publish = usePublishVersion()
   const archive = useArchiveDataset(datasetId)
+  const update = useUpdateDataset(datasetId)
   const { pushToast } = useToast()
   const [actionError, setActionError] = useState<string | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [form, setForm] = useState({
+    name: '',
+    description: '',
+    visibility: 'internal',
+    license: '',
+    tags: '',
+  })
 
   if (detail.isLoading) return <p className="text-sm text-navy-500">Cargando dataset…</p>
   if (detail.error || !detail.data) {
@@ -138,6 +152,39 @@ export function DatasetDetailPage() {
       pushToast({ title: `Borrador v${draft.version_number} descartado`, variant: 'success' })
     } catch (exc) {
       setActionError(exc instanceof Error ? exc.message : 'No se pudo descartar el borrador.')
+    }
+  }
+
+  function openEdit() {
+    if (!dataset) return
+    setForm({
+      name: dataset.name,
+      description: dataset.description,
+      visibility: dataset.visibility,
+      license: dataset.license,
+      tags: dataset.tags.join(', '),
+    })
+    setActionError(null)
+    setEditing(true)
+  }
+
+  async function saveMetadata() {
+    setActionError(null)
+    try {
+      await update.mutateAsync({
+        name: form.name.trim(),
+        description: form.description.trim(),
+        visibility: form.visibility,
+        license: form.license.trim(),
+        tags: form.tags
+          .split(',')
+          .map((tag) => tag.trim())
+          .filter(Boolean),
+      })
+      setEditing(false)
+      pushToast({ title: 'Dataset actualizado', variant: 'success' })
+    } catch (exc) {
+      setActionError(exc instanceof Error ? exc.message : 'No se pudo actualizar el dataset.')
     }
   }
 
@@ -274,6 +321,12 @@ export function DatasetDetailPage() {
             Gobernanza
           </Link>
           {canWrite ? (
+            <Button variant="secondary" onClick={openEdit}>
+              <Settings2 className="h-4 w-4" aria-hidden />
+              Editar datos
+            </Button>
+          ) : null}
+          {canWrite ? (
             <Link
               to={`/gestion/catalogo/${dataset.id}/ingesta`}
               className="inline-flex items-center gap-2 rounded-md border border-navy-200 px-4 py-2 text-sm font-semibold text-navy-700 hover:bg-navy-50"
@@ -316,6 +369,76 @@ export function DatasetDetailPage() {
           ) : null}
         </div>
       </header>
+
+      {editing ? (
+        <section className="rounded-xl bg-white p-5 shadow-card">
+          <h3 className="text-base font-bold text-navy-900">Editar dataset</h3>
+          <p className="mt-1 text-sm text-navy-500">
+            Nombre, descripción, visibilidad, licencia y etiquetas.
+          </p>
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            <label className="text-sm text-navy-700">
+              Nombre
+              <input
+                className={`${fieldClass} mt-1`}
+                value={form.name}
+                onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
+              />
+            </label>
+            <label className="text-sm text-navy-700">
+              Visibilidad
+              <select
+                className={`${fieldClass} mt-1`}
+                value={form.visibility}
+                onChange={(event) =>
+                  setForm((current) => ({ ...current, visibility: event.target.value }))
+                }
+              >
+                <option value="private">Privado</option>
+                <option value="internal">Interno</option>
+                <option value="public">Público</option>
+              </select>
+            </label>
+            <label className="text-sm text-navy-700">
+              Licencia
+              <input
+                className={`${fieldClass} mt-1`}
+                value={form.license}
+                onChange={(event) =>
+                  setForm((current) => ({ ...current, license: event.target.value }))
+                }
+              />
+            </label>
+            <label className="text-sm text-navy-700">
+              Etiquetas separadas por coma
+              <input
+                className={`${fieldClass} mt-1`}
+                value={form.tags}
+                onChange={(event) => setForm((current) => ({ ...current, tags: event.target.value }))}
+              />
+            </label>
+            <label className="text-sm text-navy-700 md:col-span-2">
+              Descripción
+              <textarea
+                className="mt-1 w-full rounded-md border border-navy-200 p-2 text-sm text-navy-900 focus:border-accent-500 focus:ring-2 focus:ring-accent-100"
+                rows={4}
+                value={form.description}
+                onChange={(event) =>
+                  setForm((current) => ({ ...current, description: event.target.value }))
+                }
+              />
+            </label>
+          </div>
+          <div className="mt-4 flex gap-2">
+            <Button onClick={() => void saveMetadata()} loading={update.isPending}>
+              Guardar cambios
+            </Button>
+            <Button variant="ghost" onClick={() => setEditing(false)}>
+              Cancelar
+            </Button>
+          </div>
+        </section>
+      ) : null}
 
       {actionError ? (
         <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{actionError}</p>

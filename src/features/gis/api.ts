@@ -9,6 +9,7 @@ export interface GisLayer {
   geometry_type: string
   tiles_url: string
   token: string | null
+  bbox: [number, number, number, number] | null
   layers: Record<string, unknown>[]
   legend: { label: string; color: string }[]
   popup_fields: { name: string; label: string; masking: string }[]

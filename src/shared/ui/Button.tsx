@@ -11,9 +11,11 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-plaza-600 text-white hover:bg-plaza-700 disabled:bg-plaza-300',
-  secondary: 'border border-navy-200 bg-white text-navy-700 hover:bg-navy-50',
-  ghost: 'text-navy-600 hover:bg-navy-50 hover:text-navy-900',
+  primary:
+    'bg-[var(--tenant-accent)] text-white hover:brightness-95 disabled:opacity-50',
+  secondary:
+    'border border-[var(--tenant-primary)] bg-white text-[var(--tenant-primary)] hover:bg-navy-50',
+  ghost: 'text-navy-600 hover:bg-navy-50 hover:text-[var(--tenant-primary)]',
   danger: 'bg-red-600 text-white hover:bg-red-700 disabled:bg-red-300',
 }
 

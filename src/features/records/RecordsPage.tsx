@@ -93,6 +93,16 @@ function formatValue(field: FieldSpec, value: unknown): string {
   return String(value)
 }
 
+function formatGeometry(geometry: RecordItem['geometry']): string {
+  if (!geometry) return '—'
+  const type = String(geometry.type ?? 'Geometría')
+  const coordinates = geometry.coordinates
+  if (type === 'Point' && Array.isArray(coordinates)) {
+    return `Point ${coordinates.length}D (${coordinates.join(', ')})`
+  }
+  return type
+}
+
 interface EditorState {
   mode: 'create' | 'edit'
   record?: RecordItem
@@ -164,7 +174,10 @@ export function RecordsPage() {
       ...fields.map((field) => ({
         key: field.name,
         header: field.label,
-        render: (record: RecordItem) => formatValue(field, record.attributes[field.name]),
+        render: (record: RecordItem) =>
+          field.type === 'geo'
+            ? formatGeometry(record.geometry)
+            : formatValue(field, record.attributes[field.name]),
       })),
       {
         key: 'updated_at',

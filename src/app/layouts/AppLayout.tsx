@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import {
   BarChart3,
   Building2,
@@ -83,12 +84,29 @@ export function AppLayout() {
   const tenantName = tenant?.name ?? 'ACME'
   const tenantSlug = tenant?.slug ?? 'acme'
   const impersonatedBy = tenant?.impersonated_by
+  const branding = tenant?.branding
+  const primary = branding?.primary_color ?? '#0b1f3a'
+  const accent = branding?.accent_color ?? '#1f8a70'
+  const initials = (auth.user?.full_name ?? auth.user?.email ?? 'NX')
+    .split(/\s+/)
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
 
   return (
-    <div className="flex min-h-screen bg-navy-50">
-      <aside className="hidden w-64 flex-col border-r border-navy-100 bg-white p-4 lg:flex">
+    <div
+      className="min-h-screen bg-navy-50"
+      style={
+        {
+          '--tenant-primary': primary,
+          '--tenant-accent': accent,
+        } as CSSProperties
+      }
+    >
+      <aside className="hidden border-r border-navy-100 bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-64 lg:flex-col lg:p-4">
         <div className="mb-8 flex items-center gap-3 px-2">
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-navy-900 text-sm font-bold text-white">
+          <span className="grid h-9 w-9 place-items-center rounded-lg bg-[var(--tenant-primary)] text-sm font-bold text-white">
             NX
           </span>
           <div>
@@ -96,7 +114,7 @@ export function AppLayout() {
             <p className="text-[11px] uppercase tracking-widest text-navy-400">{tenantSlug}</p>
           </div>
         </div>
-        <nav className="flex flex-col gap-1" aria-label="Navegación de gestión">
+        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto" aria-label="Navegación de gestión">
           {items
             .filter(({ permission }) => !permission || auth.hasPermission(permission))
             .map(({ to, label, icon: Icon }) => (
@@ -106,7 +124,7 @@ export function AppLayout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium ${
                   isActive
-                    ? 'bg-navy-900 text-white'
+                    ? 'bg-[var(--tenant-primary)] text-white'
                     : 'text-navy-600 hover:bg-navy-50 hover:text-navy-900'
                 }`
               }
@@ -116,14 +134,31 @@ export function AppLayout() {
             </NavLink>
             ))}
         </nav>
-        <div className="mt-auto rounded-lg bg-navy-50 p-3 text-xs text-navy-500">
-          <p className="font-semibold text-navy-700">NEXO</p>
-          <p className="mt-0.5">Datos territoriales gobernados</p>
+        <div className="mt-auto border-t border-navy-100 pt-4">
+          <div className="flex items-center gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--tenant-primary)] text-xs font-bold text-white">
+              {initials}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-navy-800">
+                {auth.user?.full_name ?? auth.user?.email}
+              </p>
+              <p className="truncate text-[11px] text-navy-400">{auth.user?.email}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void auth.logout()}
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-navy-100 text-navy-700 hover:bg-navy-200"
+              aria-label="Cerrar sesión"
+            >
+              <LogOut className="h-4 w-4" aria-hidden />
+            </button>
+          </div>
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-navy-100 bg-white px-5 py-4">
+      <div className="flex min-h-screen min-w-0 flex-col lg:pl-64">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-navy-100 bg-white/95 px-5 py-4 backdrop-blur">
           <div>
             <p className="text-xs uppercase tracking-widest text-navy-400">Espacio de gestión</p>
             <h1 className="text-lg font-bold text-navy-900">{tenantName}</h1>
@@ -133,7 +168,7 @@ export function AppLayout() {
             <span className="rounded-full bg-plaza-50 px-3 py-1 text-xs font-semibold text-plaza-700">
               {impersonatedBy ? `Impersonado por ${impersonatedBy}` : 'Tenant activo'}
             </span>
-            <span className="hidden text-right sm:block">
+            <span className="hidden text-right sm:block lg:hidden">
               <span className="block text-xs font-semibold text-navy-700">
                 {auth.user?.full_name ?? auth.user?.email}
               </span>
@@ -142,7 +177,7 @@ export function AppLayout() {
             <button
               type="button"
               onClick={() => void auth.logout()}
-              className="grid h-9 w-9 place-items-center rounded-full bg-navy-100 text-navy-700 hover:bg-navy-200"
+              className="grid h-9 w-9 place-items-center rounded-full bg-navy-100 text-navy-700 hover:bg-navy-200 lg:hidden"
               aria-label="Cerrar sesión"
             >
               <LogOut className="h-4 w-4" aria-hidden />

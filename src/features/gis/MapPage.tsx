@@ -162,6 +162,14 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
   }, [focusDataset, layers.data])
 
   useEffect(() => {
+    if (!ready) return
+    const target = focusDataset
+      ? layers.data?.find((layer) => layer.dataset_id === focusDataset)
+      : activeLayers.find((layer) => layer.bbox)
+    if (target?.bbox) fitLayer(target)
+  }, [ready, focusDataset, layers.data, activeLayers])
+
+  useEffect(() => {
     if (!containerRef.current || mapRef.current) return
     const map = new maplibregl.Map({
       container: containerRef.current,
@@ -243,6 +251,7 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
           ...spec,
           id: `${layer.dataset_id}-${index}`,
           source: sourceId,
+          'source-layer': (spec as Record<string, unknown>)['source-layer'] ?? 'layer',
         } as Record<string, unknown>
         const paint = { ...((style.paint as Record<string, unknown> | undefined) ?? {}) }
         const opacity = opacities[layer.dataset_id] ?? layer.opacity
@@ -274,6 +283,19 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
       current.includes(layer.dataset_id)
         ? current.filter((id) => id !== layer.dataset_id)
         : [...current, layer.dataset_id],
+    )
+  }
+
+  function fitLayer(layer: GisLayer) {
+    const map = mapRef.current
+    if (!map || !layer.bbox) return
+    const [minx, miny, maxx, maxy] = layer.bbox
+    map.fitBounds(
+      [
+        [minx, miny],
+        [maxx, maxy],
+      ],
+      { padding: 60, maxZoom: 15, duration: 600 },
     )
   }
 
@@ -587,7 +609,7 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
                     <span className="text-[10px] text-navy-400">{layer.geometry_type}</span>
                   </label>
                   {selected.includes(layer.dataset_id) ? (
-                    <div className="ml-6 flex items-center gap-2 px-2 pb-1">
+                    <div className="ml-6 flex flex-wrap items-center gap-2 px-2 pb-1">
                       <span className="text-[10px] text-navy-400">Opacidad</span>
                       <input
                         type="range"
@@ -602,6 +624,11 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
                           }))
                         }
                       />
+                      {layer.bbox ? (
+                        <Button size="sm" variant="ghost" onClick={() => fitLayer(layer)}>
+                          Centrar
+                        </Button>
+                      ) : null}
                     </div>
                   ) : null}
                 </li>

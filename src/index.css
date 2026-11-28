@@ -3,6 +3,11 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --tenant-primary: #0b1f3a;
+    --tenant-accent: #1f8a70;
+  }
+
   html {
     @apply bg-navy-50 text-navy-900;
   }
@@ -12,6 +17,6 @@
   }
 
   *:focus-visible {
-    @apply outline-none ring-2 ring-accent-500 ring-offset-2;
+    @apply outline-none ring-2 ring-[var(--tenant-accent)] ring-offset-2;
   }
 }
