@@ -236,6 +236,8 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
     if (!map || !ready) return
     for (const id of trackedRef.current) {
       if (map.getLayer(id)) map.removeLayer(id)
+    }
+    for (const id of trackedRef.current) {
       if (map.getSource(id)) map.removeSource(id)
     }
     trackedRef.current = []
@@ -547,7 +549,7 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
     : ''
 
   return (
-    <div className="space-y-4">
+    <div className={publicMode ? 'mx-auto max-w-7xl space-y-4 px-5 py-8' : 'space-y-4'}>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs uppercase tracking-widest text-navy-400">Visor</p>
