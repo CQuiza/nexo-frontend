@@ -17,6 +17,7 @@ function field(overrides: Partial<FieldSpec>): FieldSpec {
     validation: {},
     relation: null,
     geo_role: null,
+    dimension: '2d',
     searchable: false,
     sortable: false,
     filterable: false,

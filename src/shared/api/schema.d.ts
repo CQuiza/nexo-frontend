@@ -3137,6 +3137,8 @@ export interface components {
             } | null;
             /** Geo Role */
             geo_role: string | null;
+            /** Dimension */
+            dimension: string;
             /** Position */
             position: number;
             /** Default Value */

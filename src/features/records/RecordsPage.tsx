@@ -60,6 +60,7 @@ function toFieldSpec(field: DatasetField): FieldSpec {
         }
       : null,
     geo_role: field.geo_role,
+    dimension: field.dimension === '3d' ? '3d' : '2d',
     searchable: field.searchable,
     sortable: field.sortable,
     filterable: field.filterable,

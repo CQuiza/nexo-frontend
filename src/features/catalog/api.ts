@@ -25,6 +25,7 @@ export interface FieldSpec {
   validation: Record<string, unknown>
   relation: { dataset_id: string; display_field: string; allow_multiple: boolean } | null
   geo_role: string | null
+  dimension: '2d' | '3d'
   searchable: boolean
   sortable: boolean
   filterable: boolean
@@ -52,6 +53,7 @@ export function emptyField(): FieldSpec {
     validation: {},
     relation: null,
     geo_role: null,
+    dimension: '2d',
     searchable: false,
     sortable: false,
     filterable: false,

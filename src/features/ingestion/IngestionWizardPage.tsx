@@ -367,7 +367,8 @@ export function IngestionWizardPage() {
                     </div>
                     {field.type === 'geo' ? (
                       <span className="text-xs text-navy-500 md:col-span-2">
-                        La geometría se toma de la columna o del archivo.
+                        La geometría se toma de la columna o del archivo. Dimensión del esquema:{' '}
+                        {field.dimension === '3d' ? '3D' : '2D'}.
                       </span>
                     ) : (
                       <>

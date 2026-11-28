@@ -197,6 +197,11 @@ export function DatasetDetailPage() {
       ),
     },
     { key: 'type', header: 'Tipo', render: (field) => typeLabels[field.type] ?? field.type },
+    {
+      key: 'dimension',
+      header: 'Dim.',
+      render: (field) => (field.type === 'geo' ? field.dimension.toUpperCase() : '—'),
+    },
     { key: 'required', header: 'Req.', render: (field) => (field.required ? 'Sí' : '—') },
     {
       key: 'is_public',

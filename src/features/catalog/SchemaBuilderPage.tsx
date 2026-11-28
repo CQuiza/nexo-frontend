@@ -71,6 +71,7 @@ function normalizeField(raw: Record<string, unknown>): FieldSpec {
         }
       : null,
     geo_role: raw.geo_role ? String(raw.geo_role) : null,
+    dimension: String(raw.dimension ?? '2d') === '3d' ? '3d' : '2d',
     searchable: Boolean(raw.searchable),
     sortable: Boolean(raw.sortable),
     filterable: Boolean(raw.filterable),
@@ -280,6 +281,7 @@ export function SchemaBuilderPage() {
         validation: field.validation,
         relation: field.type === 'relation' ? field.relation : null,
         geo_role: field.type === 'geo' ? field.geo_role : null,
+        dimension: field.type === 'geo' ? field.dimension : undefined,
         default: field.default === '' ? null : field.default,
         help: field.help,
       })),
@@ -473,6 +475,7 @@ export function SchemaBuilderPage() {
                       {TYPES.find(([key]) => key === item.type)?.[1] ?? item.type}
                       {item.required ? ' · requerido' : ''}
                       {item.is_public ? ' · público' : ' · restringido'}
+                      {item.type === 'geo' ? ` · ${item.dimension.toUpperCase()}` : ''}
                       {schema.unique_key.includes(item.name) ? ' · clave' : ''}
                     </span>
                   </button>
@@ -648,6 +651,24 @@ export function SchemaBuilderPage() {
                       <option value="line">Línea</option>
                       <option value="polygon">Polígono</option>
                       <option value="multipolygon">Multi-polígono</option>
+                    </select>
+                  </label>
+                ) : null}
+                {field.type === 'geo' ? (
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-sm font-medium text-navy-700">Dimensión</span>
+                    <select
+                      className={selectClass}
+                      value={field.dimension}
+                      disabled={!editable}
+                      onChange={(event) =>
+                        updateField(editing, {
+                          dimension: event.target.value === '3d' ? '3d' : '2d',
+                        })
+                      }
+                    >
+                      <option value="2d">2D</option>
+                      <option value="3d">3D</option>
                     </select>
                   </label>
                 ) : null}
