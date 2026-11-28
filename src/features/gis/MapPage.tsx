@@ -455,7 +455,7 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
     const map = mapRef.current
     if (!map || !wmsUrl || !wmsLayer) return
     const sep = wmsUrl.includes('?') ? '&' : '?'
-    const getMap = `${wmsUrl}${sep}SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&BBOX={bbox-epsg-3857}&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=true&LAYERS=${encodeURIComponent(wmsLayer)}`
+    const getMap = `${wmsUrl}${sep}SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&BBOX={bbox-epsg-3857}&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=true&STYLES=&LAYERS=${encodeURIComponent(wmsLayer)}`
     const encoded = encodeURIComponent(getMap).replace(
       '%7Bbbox-epsg-3857%7D',
       '{bbox-epsg-3857}',
