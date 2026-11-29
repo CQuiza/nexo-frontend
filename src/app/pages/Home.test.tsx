@@ -60,8 +60,9 @@ describe('Home', () => {
     expect(screen.getByText('Capacidades')).toBeInTheDocument()
     expect(screen.getByText('Beneficios')).toBeInTheDocument()
     expect(screen.getByText('Una sola publicación')).toBeInTheDocument()
+    expect(screen.getByText('¿Qué es NEXO?')).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { name: 'Conectemos las dependencias y su público.' }),
+      screen.getByRole('heading', { name: 'Conecta tu organización con su territorio.' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Agendar reunión' })).toHaveAttribute(
       'href',
