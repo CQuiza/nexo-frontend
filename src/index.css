@@ -190,16 +190,16 @@
   transform: translateX(calc(-50% + 0.2em));
 }
 
-.nexo-wordmark-visual.is-ready .nexo-i-left {
-  animation: nexo-i-left 1400ms cubic-bezier(0.65, 0, 0.35, 1) both;
+.nexo-wordmark-visual .nexo-i-left {
+  animation: nexo-i-left 1400ms cubic-bezier(0.65, 0, 0.35, 1) 450ms both;
 }
 
-.nexo-wordmark-visual.is-ready .nexo-i-right {
-  animation: nexo-i-right 1400ms cubic-bezier(0.65, 0, 0.35, 1) both;
+.nexo-wordmark-visual .nexo-i-right {
+  animation: nexo-i-right 1400ms cubic-bezier(0.65, 0, 0.35, 1) 450ms both;
 }
 
-.nexo-wordmark-visual.is-ready .nexo-x {
-  animation: nexo-x-in 1400ms cubic-bezier(0.65, 0, 0.35, 1) both;
+.nexo-wordmark-visual .nexo-x {
+  animation: nexo-x-in 1400ms cubic-bezier(0.65, 0, 0.35, 1) 450ms both;
 }
 
 @keyframes nexo-i-left {
@@ -275,16 +275,6 @@
     opacity: 1 !important;
     transform: none !important;
   }
-
-  .nexo-wordmark-visual .nexo-i {
-    animation: none !important;
-    opacity: 0;
-  }
-
-  .nexo-wordmark-visual .nexo-x {
-    animation: none !important;
-    opacity: 1;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -299,5 +289,15 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /*
+   * Excepción de marca: el wordmark conserva su animación aunque el sistema
+   * pida reducir movimiento. Es una pieza breve, decorativa y central.
+   */
+  .nexo-wordmark-visual .nexo-i-left,
+  .nexo-wordmark-visual .nexo-i-right,
+  .nexo-wordmark-visual .nexo-x {
+    animation-duration: 1400ms !important;
   }
 }
