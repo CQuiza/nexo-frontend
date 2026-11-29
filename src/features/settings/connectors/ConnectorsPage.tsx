@@ -585,13 +585,15 @@ export function ConnectorsPage() {
                       <option value="bearer">Bearer</option>
                     </select>
                   </label>
-                  <Input
-                    label="Token"
-                    type="password"
-                    value={form.secrets.token ?? ''}
-                    onChange={(event) => updateSecret('token', event.target.value)}
-                    hint={editing ? 'Déjalo vacío para conservar el actual.' : ''}
-                  />
+                  {config.auth_type === 'bearer' ? (
+                    <Input
+                      label="Token"
+                      type="password"
+                      value={form.secrets.token ?? ''}
+                      onChange={(event) => updateSecret('token', event.target.value)}
+                      hint={editing ? 'Déjalo vacío para conservar el actual.' : ''}
+                    />
+                  ) : null}
                 </>
               ) : null}
               {form.type === 'ckan' ? (
