@@ -20,7 +20,7 @@ export function DashboardGrid({
         return (
           <section
             key={result.widget_id ?? result.title}
-            className={`border border-line bg-surface p-5 ${span}`}
+            className={`border border-line border-t-2 border-t-sand bg-surface p-5 ${span}`}
           >
             <div className="mb-3 flex items-start justify-between gap-2 border-b border-line-soft pb-2.5">
               <h3 className="text-[12px] font-bold uppercase tracking-[0.08em] text-ink-700">

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import {
   ArrowRight,
   BarChart3,
@@ -14,6 +15,7 @@ import nexoTerritorio from '@/assets/nexo-territorio.jpg'
 import { usePublicPortal } from '@/features/public/api'
 import { useSeo } from '@/features/public/seo'
 import { BrandMark } from '@/shared/ui/BrandMark'
+import { useRevealOnScroll } from '@/shared/motion/useRevealOnScroll'
 
 const problemas = [
   {
@@ -230,6 +232,8 @@ const garantias = [
 
 export function Home() {
   const portal = usePublicPortal()
+  const rootRef = useRef<HTMLDivElement>(null)
+  useRevealOnScroll(rootRef)
   const name = portal.data?.tenant.branding.name ?? 'NEXO'
   const datasetTotal = portal.data?.dataset_total ?? 0
   const contact = portal.data?.legal.contact ?? ''
@@ -248,7 +252,7 @@ export function Home() {
   })
 
   return (
-    <div className="bg-canvas">
+    <div ref={rootRef} className="bg-canvas">
       {/* Hero */}
       <section className="border-b border-ink-900/25">
         <div className="mx-auto max-w-shell px-5 pb-12 pt-7 sm:px-8 lg:pb-16 lg:pt-9">
@@ -266,23 +270,42 @@ export function Home() {
 
           <div className="grid items-end gap-10 pt-8 xl:grid-cols-[minmax(0,1fr)_430px] xl:gap-14">
             <div>
-              <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-gold">
+              <p
+                className="hero-rise text-[10.5px] font-bold uppercase tracking-[0.18em] text-gold"
+                style={{ animationDelay: '40ms' }}
+              >
                 Datos territoriales · gobernanza · publicación
               </p>
-              <h1 className="mt-2 font-display text-[clamp(84px,11.5vw,150px)] font-bold leading-[0.8] tracking-[-0.045em] text-ink-900">
+              <h1
+                className="hero-rise mt-2 font-display text-[clamp(84px,11.5vw,150px)] font-bold leading-[0.8] tracking-[-0.045em] text-ink-900"
+                style={{ animationDelay: '90ms' }}
+              >
                 NEXO
               </h1>
-              <div aria-hidden="true" className="mt-5 h-[3px] w-full bg-gold" />
+              <div
+                aria-hidden="true"
+                className="hero-rise mt-5 h-[3px] w-full bg-gold"
+                style={{ animationDelay: '170ms' }}
+              />
 
-              <p className="mt-5 max-w-[560px] text-[19px] font-semibold leading-[1.45] text-ink-900">
+              <p
+                className="hero-rise mt-5 max-w-[560px] text-[19px] font-semibold leading-[1.45] text-ink-900"
+                style={{ animationDelay: '230ms' }}
+              >
                 Datos públicos para entender y transformar el territorio.
               </p>
-              <p className="measure mt-3 text-[15px] leading-relaxed text-ink-600">
+              <p
+                className="hero-rise measure mt-3 text-[15px] leading-relaxed text-ink-600"
+                style={{ animationDelay: '290ms' }}
+              >
                 NEXO conecta a las dependencias de una organización entre sí y con su público
                 interesado: un catálogo común, cada cambio revisado y una sola versión publicada.
               </p>
 
-              <div className="mt-6 flex flex-wrap gap-2.5">
+              <div
+                className="hero-rise mt-6 flex flex-wrap gap-2.5"
+                style={{ animationDelay: '350ms' }}
+              >
                 <Link
                   to="/catalogo"
                   className="inline-flex h-12 items-center justify-center gap-2 border border-sand bg-sand px-6 text-[12px] font-bold uppercase tracking-[0.1em] text-ink-900 transition-colors hover:border-sand-deep hover:bg-sand-deep"
@@ -298,16 +321,22 @@ export function Home() {
                 </Link>
               </div>
 
-              <p className="mt-4 text-[10.5px] uppercase tracking-[0.14em] text-ink-500">
+              <p
+                className="hero-rise mt-4 text-[10.5px] uppercase tracking-[0.14em] text-ink-500"
+                style={{ animationDelay: '410ms' }}
+              >
                 Consulta abierta · datos con licencia · API pública
               </p>
             </div>
 
-            <figure className="chamfer-tl relative overflow-hidden border border-ink-900/20 bg-ink-900 shadow-plate">
+            <figure
+              className="hero-rise chamfer-tl group relative overflow-hidden border border-ink-900/20 bg-ink-900 shadow-plate"
+              style={{ animationDelay: '220ms' }}
+            >
               <img
                 src={nexoTerritorio}
                 alt="Vista aérea de un nodo vial que conecta barrios, áreas verdes y flujos de tránsito"
-                className="h-[320px] w-full object-cover grayscale contrast-[1.05] sm:h-[380px] xl:h-[470px]"
+                className="h-[320px] w-full object-cover grayscale contrast-[1.05] transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none sm:h-[380px] xl:h-[470px]"
               />
               <span
                 aria-hidden="true"
@@ -349,7 +378,7 @@ export function Home() {
       <section id="catalogo" className="border-b border-ink-900/25 bg-surface">
         <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-14">
-            <div>
+            <div data-reveal>
               <p className="micro">Catálogo de la organización</p>
               <h2 className="mt-2 font-display text-[clamp(28px,3.4vw,44px)] font-bold leading-[1.06] tracking-[-0.02em] text-ink-900">
                 Todo lo que se publica pasa por el mismo nodo.
@@ -379,7 +408,11 @@ export function Home() {
               </Link>
             </div>
 
-            <figure className="chamfer-tl border border-ink-900/20 bg-sand p-5 text-ink-900 shadow-plate sm:p-6">
+            <figure
+              data-reveal
+              data-delay={120}
+              className="chamfer-tl border border-ink-900/20 bg-sand p-5 text-ink-900 shadow-plate sm:p-6"
+            >
               <div className="flex items-baseline justify-between gap-3 border-b border-ink-900/25 pb-3">
                 <span className="text-[12.5px] font-bold">Catálogo de la organización</span>
                 <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-900/60">
@@ -448,7 +481,7 @@ export function Home() {
       <section id="problema" className="border-b border-ink-900/25">
         <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
-            <div>
+            <div data-reveal>
               <p className="micro">El punto de partida</p>
               <h2 className="mt-2 max-w-[18ch] font-display text-[clamp(28px,3.4vw,44px)] font-bold leading-[1.06] tracking-[-0.02em] text-ink-900">
                 Cuando cada área publica por su cuenta, el territorio no coincide.
@@ -459,7 +492,7 @@ export function Home() {
               </p>
             </div>
 
-            <div className="border-t border-ink-900/30">
+            <div data-reveal data-delay={100} className="border-t border-ink-900/30">
               {problemas.map((problema, index) => (
                 <div
                   key={problema.title}
@@ -484,18 +517,24 @@ export function Home() {
       {/* Qué es NEXO */}
       <section id="plataforma" className="border-b border-ink-900/25 bg-sand">
         <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-900/60">
-            Qué es NEXO
-          </p>
-          <h2 className="mt-2 max-w-[22ch] font-display text-[clamp(32px,4.4vw,56px)] font-bold leading-[1.02] tracking-[-0.03em] text-ink-900">
-            Un solo nodo para integrar, gobernar y publicar.
-          </h2>
-          <p className="measure mt-4 text-[14.5px] leading-relaxed text-ink-800">
-            No es un repositorio más ni un visor aislado. Es la capa común donde las dependencias
-            proponen, revisan y publican; y donde el público consume la misma versión aprobada.
-          </p>
+          <div data-reveal>
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-900/60">
+              Qué es NEXO
+            </p>
+            <h2 className="mt-2 max-w-[22ch] font-display text-[clamp(32px,4.4vw,56px)] font-bold leading-[1.02] tracking-[-0.03em] text-ink-900">
+              Un solo nodo para integrar, gobernar y publicar.
+            </h2>
+            <p className="measure mt-4 text-[14.5px] leading-relaxed text-ink-800">
+              No es un repositorio más ni un visor aislado. Es la capa común donde las dependencias
+              proponen, revisan y publican; y donde el público consume la misma versión aprobada.
+            </p>
+          </div>
 
-          <div className="mt-9 grid gap-px border border-ink-900/20 bg-ink-900/15 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            data-reveal
+            data-delay={100}
+            className="mt-9 grid gap-px border border-ink-900/20 bg-ink-900/15 sm:grid-cols-2 lg:grid-cols-4"
+          >
             {principios.map((principio, index) => (
               <article key={principio.title} className="bg-sand p-5">
                 <span className="font-display text-[22px] font-bold leading-none text-ink-900/35">
@@ -509,7 +548,11 @@ export function Home() {
             ))}
           </div>
 
-          <div className="mt-8 grid gap-5 border-t border-ink-900/25 pt-5 sm:grid-cols-3">
+          <div
+            data-reveal
+            data-delay={160}
+            className="mt-8 grid gap-5 border-t border-ink-900/25 pt-5 sm:grid-cols-3"
+          >
             {perfiles.map((perfil) => (
               <div key={perfil.title}>
                 <p className="text-[13px] font-bold text-ink-900">{perfil.title}</p>
@@ -541,7 +584,7 @@ export function Home() {
       {/* Cómo funciona */}
       <section id="como-funciona" className="border-b border-ink-900/25">
         <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div data-reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="micro">Workflow</p>
               <h2 className="mt-2 font-display text-[clamp(28px,3.4vw,44px)] font-bold leading-[1.06] tracking-[-0.02em] text-ink-900">
@@ -553,20 +596,29 @@ export function Home() {
             </p>
           </div>
 
-          <div className="mt-9 grid gap-px border border-ink-900/20 bg-ink-900/15 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-9 grid gap-px border border-ink-900/20 bg-ink-900/15 sm:grid-cols-2">
             {pasos.map((paso, index) => (
-              <article key={paso.number} className="relative bg-canvas p-5">
-                <span className="font-display text-[28px] font-bold leading-none text-gold">
-                  {paso.number}
-                </span>
-                <h3 className="mt-4 text-[14px] font-bold text-ink-900">{paso.title}</h3>
-                <p className="mt-2 text-[12.5px] leading-relaxed text-ink-500">{paso.detail}</p>
-                {index < pasos.length - 1 ? (
-                  <ArrowRight
-                    className="absolute right-[-9px] top-5 hidden h-4 w-4 bg-canvas text-ink-400 lg:block"
-                    aria-hidden
-                  />
-                ) : null}
+              <article
+                key={paso.number}
+                data-reveal
+                data-delay={index * 80}
+                className="group bg-surface p-6 sm:p-8"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <span className="grid h-12 w-12 place-items-center bg-sand font-display text-[20px] font-bold text-ink-900">
+                    {paso.number}
+                  </span>
+                  <span className="pt-1 text-[9px] font-bold uppercase tracking-[0.14em] text-ink-400">
+                    Paso {index + 1} de 4
+                  </span>
+                </div>
+                <h3 className="mt-6 font-display text-[22px] font-bold leading-tight text-ink-900">
+                  {paso.title}
+                </h3>
+                <p className="mt-2 max-w-[44ch] text-[12.5px] leading-relaxed text-ink-500">
+                  {paso.detail}
+                </p>
+                <div className="mt-5 h-px w-10 bg-gold transition-all duration-300 group-hover:w-16" />
               </article>
             ))}
           </div>
@@ -590,7 +642,7 @@ export function Home() {
       {/* Funciones clave */}
       <section id="funciones" className="border-b border-ink-900/25 bg-ink-50">
         <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div data-reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="micro">Capacidades</p>
               <h2 className="mt-2 font-display text-[clamp(28px,3.4vw,44px)] font-bold leading-[1.06] tracking-[-0.02em] text-ink-900">
@@ -602,10 +654,17 @@ export function Home() {
             </p>
           </div>
 
-          <div className="mt-9 grid gap-px border border-ink-900/20 bg-ink-900/15 sm:grid-cols-2 lg:grid-cols-3">
+          <div
+            data-reveal
+            data-delay={80}
+            className="mt-9 grid gap-px border border-ink-900/20 bg-ink-900/15 sm:grid-cols-2 lg:grid-cols-3"
+          >
             {funciones.map(({ icon: Icon, title, detail, to, action }) => (
-              <article key={title} className="flex flex-col bg-surface p-5">
-                <span className="grid h-9 w-9 place-items-center border border-ink-900/25 text-ink-800">
+              <article
+                key={title}
+                className="group flex flex-col bg-surface p-5 transition-colors duration-200 hover:bg-ink-50"
+              >
+                <span className="grid h-9 w-9 place-items-center border border-ink-900/25 text-ink-800 transition-colors duration-200 group-hover:border-gold group-hover:text-gold">
                   <Icon className="h-4 w-4" aria-hidden />
                 </span>
                 <h3 className="mt-4 text-[14px] font-bold text-ink-900">{title}</h3>
@@ -633,7 +692,7 @@ export function Home() {
       <section id="beneficios" className="border-b border-ink-900/25">
         <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
-            <div>
+            <div data-reveal>
               <p className="micro">Beneficios</p>
               <h2 className="mt-2 font-display text-[clamp(28px,3.4vw,44px)] font-bold leading-[1.06] tracking-[-0.02em] text-ink-900">
                 Menos copias, menos dudas, más confianza.
@@ -659,7 +718,7 @@ export function Home() {
               </div>
             </div>
 
-            <dl className="grid gap-x-10 sm:grid-cols-2">
+            <dl data-reveal data-delay={100} className="grid gap-x-10 sm:grid-cols-2">
               {beneficios.map((beneficio) => (
                 <div key={beneficio.title} className="border-t border-ink-900/30 py-4">
                   <dt className="flex items-start gap-2 text-[13px] font-bold text-ink-900">
@@ -680,7 +739,7 @@ export function Home() {
       <section id="faq" className="border-b border-ink-900/25 bg-surface">
         <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
-            <div>
+            <div data-reveal>
               <p className="micro">Preguntas frecuentes</p>
               <h2 className="mt-2 max-w-[18ch] font-display text-[clamp(28px,3.4vw,44px)] font-bold leading-[1.06] tracking-[-0.02em] text-ink-900">
                 Lo que se pregunta antes de publicar.
@@ -698,7 +757,7 @@ export function Home() {
               </a>
             </div>
 
-            <div className="border-t border-ink-900/30">
+            <div data-reveal data-delay={80} className="border-t border-ink-900/30">
               {faqs.map((faq) => (
                 <details key={faq.question} className="group border-b border-ink-900/15">
                   <summary className="flex cursor-pointer list-none items-start justify-between gap-5 py-4 text-[13.5px] font-bold text-ink-900 [&::-webkit-details-marker]:hidden">
@@ -723,6 +782,7 @@ export function Home() {
         <div className="mx-auto max-w-shell overflow-hidden px-5 pb-4 pt-12 sm:px-8">
           <span
             aria-hidden="true"
+            data-reveal
             className="block select-none whitespace-nowrap font-display text-[clamp(56px,13vw,170px)] font-bold leading-[0.8] tracking-[-0.03em] text-ink-900/[0.12]"
           >
             CONTACTO
@@ -731,7 +791,11 @@ export function Home() {
 
         <div className="bg-sand px-5 pb-14 pt-0 sm:px-8">
           <div className="mx-auto max-w-shell">
-            <div className="chamfer grid gap-8 bg-ink-900 p-7 text-canvas sm:p-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-end lg:gap-10">
+            <div
+              data-reveal
+              data-delay={100}
+              className="chamfer grid gap-8 bg-ink-900 p-7 text-canvas sm:p-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-end lg:gap-10"
+            >
               <div>
                 <h2
                   id="contacto-title"
