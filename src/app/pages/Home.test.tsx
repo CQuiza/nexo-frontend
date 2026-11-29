@@ -64,7 +64,7 @@ describe('Home', () => {
     expect(screen.getByText('Editor')).toBeInTheDocument()
     expect(screen.getByText('¿Puedo agregar roles personalizados?')).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { name: 'Conecta tu organización con su territorio.' }),
+      screen.getByRole('heading', { name: 'Integra los datos. Conéctalos al territorio.' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Agendar reunión' })).toHaveAttribute(
       'href',

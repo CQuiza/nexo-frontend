@@ -260,7 +260,7 @@ export function Home() {
                 className="hero-rise mt-4 text-[10.5px] uppercase tracking-[0.14em] text-ink-500"
                 style={{ animationDelay: '410ms' }}
               >
-                Consulta abierta · datos con licencia · API pública
+                Integración de datos · Consulta abierta · datos con licencia · API pública
               </p>
             </div>
 
@@ -643,7 +643,7 @@ export function Home() {
                   id="contacto-title"
                   className="max-w-[460px] font-display text-[clamp(26px,2.8vw,38px)] font-bold leading-[1.1] text-canvas"
                 >
-                  Conecta tu organización con su territorio.
+                  Integra los datos. Conéctalos al territorio.
                 </h2>
 
                 {contact ? (
@@ -664,7 +664,7 @@ export function Home() {
                     to="/legal"
                     className="mt-4 inline-block border-b border-sand/50 pb-1 text-[clamp(18px,2vw,26px)] font-bold text-sand transition-colors hover:border-sand"
                   >
-                    Contacto en el aviso legal
+                    Solicita una sesión de diagnóstico
                   </Link>
                 )}
 

@@ -256,6 +256,14 @@ export function PublicLayout() {
                       </Link>
                     </li>
                   ))}
+                  <li>
+                    <Link
+                      to="/legal"
+                      className="text-ink-600 transition-colors hover:text-ink-900"
+                    >
+                      Legal
+                    </Link>
+                  </li>
                 </ul>
               </nav>
             </div>
