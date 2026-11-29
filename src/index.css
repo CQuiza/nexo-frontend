@@ -162,27 +162,24 @@
 .nexo-xslot {
   position: relative;
   display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  margin-left: 0.03em;
-  margin-right: 0.02em;
   vertical-align: baseline;
 }
 
-.nexo-x,
+.nexo-x {
+  display: inline-block;
+  color: #d7c465;
+  opacity: 0;
+  transform-origin: center;
+}
+
 .nexo-i {
   position: absolute;
+  top: 0;
   left: 50%;
-  bottom: 0;
-  line-height: 0.8;
+  line-height: inherit;
   transform: translateX(-50%);
   transform-origin: center;
   will-change: transform, opacity;
-}
-
-.nexo-x {
-  color: #d7c465;
-  opacity: 0;
 }
 
 .nexo-i-left {
@@ -194,25 +191,25 @@
 }
 
 .nexo-wordmark-visual.is-ready .nexo-i-left {
-  animation: nexo-i-left 1100ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation: nexo-i-left 1400ms cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
 .nexo-wordmark-visual.is-ready .nexo-i-right {
-  animation: nexo-i-right 1100ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation: nexo-i-right 1400ms cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
 .nexo-wordmark-visual.is-ready .nexo-x {
-  animation: nexo-x-in 1100ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation: nexo-x-in 1400ms cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
 @keyframes nexo-i-left {
   0%,
-  30% {
+  40% {
     color: #363537;
     opacity: 1;
     transform: translateX(calc(-50% - 0.2em)) rotate(0deg);
   }
-  72% {
+  76% {
     color: #363537;
     opacity: 1;
     transform: translateX(-50%) rotate(45deg);
@@ -222,7 +219,7 @@
     opacity: 1;
     transform: translateX(-50%) rotate(45deg);
   }
-  94%,
+  92%,
   100% {
     color: #d7c465;
     opacity: 0;
@@ -232,12 +229,12 @@
 
 @keyframes nexo-i-right {
   0%,
-  30% {
+  40% {
     color: #363537;
     opacity: 1;
     transform: translateX(calc(-50% + 0.2em)) rotate(0deg);
   }
-  72% {
+  76% {
     color: #363537;
     opacity: 1;
     transform: translateX(-50%) rotate(-45deg);
@@ -247,7 +244,7 @@
     opacity: 1;
     transform: translateX(-50%) rotate(-45deg);
   }
-  94%,
+  92%,
   100% {
     color: #d7c465;
     opacity: 0;
@@ -259,10 +256,16 @@
   0%,
   84% {
     opacity: 0;
+    transform: scale(0.86) rotate(-6deg);
+  }
+  90% {
+    opacity: 1;
+    transform: scale(1.06) rotate(2deg);
   }
   96%,
   100% {
     opacity: 1;
+    transform: scale(1) rotate(0deg);
   }
 }
 

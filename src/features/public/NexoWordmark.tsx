@@ -10,18 +10,24 @@ export function NexoWordmark() {
 
   useEffect(() => {
     let cancelled = false
-    const done = () => {
-      if (!cancelled) setReady(true)
+    let timer: number | undefined
+
+    const start = () => {
+      if (cancelled) return
+      timer = window.setTimeout(() => {
+        if (!cancelled) setReady(true)
+      }, 450)
     }
 
     if (typeof document !== 'undefined' && document.fonts?.ready) {
-      document.fonts.ready.then(done).catch(done)
+      document.fonts.ready.then(start).catch(start)
     } else {
-      done()
+      start()
     }
 
     return () => {
       cancelled = true
+      if (timer) window.clearTimeout(timer)
     }
   }, [])
 
