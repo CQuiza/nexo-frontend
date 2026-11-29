@@ -177,6 +177,7 @@ export function Home() {
 
   useSeo({
     title: `${name} · Datos abiertos`,
+    tabTitle: '',
     description:
       portal.data?.tenant.branding.name
         ? `Catálogo, visor y tableros de datos abiertos de ${name}.`
@@ -186,7 +187,7 @@ export function Home() {
   return (
     <div ref={rootRef} className="bg-canvas">
       {/* Hero */}
-      <section className="border-b border-ink-900/25">
+      <section className="border-b border-ink-900/25 bg-canvas">
         <div className="mx-auto max-w-shell px-5 pb-12 pt-7 sm:px-8 lg:pb-16 lg:pt-9">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-ink-900/25 pb-3.5">
             <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink-500">
@@ -295,7 +296,7 @@ export function Home() {
       </section>
 
       {/* Problema */}
-      <section id="problema" className="border-b border-ink-900/25">
+      <section id="problema" className="border-b border-ink-900/25 bg-surface">
         <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
             <div data-reveal>
@@ -332,7 +333,7 @@ export function Home() {
       </section>
 
       {/* Catálogo / Qué es NEXO */}
-      <section id="catalogo" className="border-b border-ink-900/25 bg-surface">
+      <section id="catalogo" className="border-b border-ink-900/25 bg-ink-50">
         <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-14">
             <div data-reveal>
@@ -421,7 +422,7 @@ export function Home() {
       </section>
 
       {/* Cómo funciona */}
-      <section id="como-funciona" className="border-b border-ink-900/25">
+      <section id="como-funciona" className="border-b border-ink-900/25 bg-canvas">
         <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
           <div data-reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -479,7 +480,7 @@ export function Home() {
       </section>
 
       {/* Roles */}
-      <section id="roles" className="border-b border-ink-900/25 bg-ink-50">
+      <section id="roles" className="border-b border-ink-900/25 bg-surface">
         <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
           <div data-reveal className="max-w-[720px]">
             <p className="micro">Roles por defecto</p>
@@ -540,7 +541,7 @@ export function Home() {
       </section>
 
       {/* Beneficios */}
-      <section id="beneficios" className="border-b border-ink-900/25">
+      <section id="beneficios" className="border-b border-ink-900/25 bg-ink-50">
         <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
             <div data-reveal>

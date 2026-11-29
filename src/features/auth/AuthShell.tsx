@@ -1,9 +1,13 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import nexoTerritorio from '@/assets/nexo-territorio.jpg'
+import { brandDocumentTitle, publicTabBrand } from '@/features/public/brand'
+import { useDocumentTitle } from '@/shared/seo/useDocumentTitle'
 import { BrandMark } from '@/shared/ui/BrandMark'
 
 export function AuthShell({ children }: { children: ReactNode }) {
+  useDocumentTitle(brandDocumentTitle('Acceso', publicTabBrand()))
+
   return (
     <main className="theme-canvas relative grid min-h-screen place-items-center overflow-hidden bg-ink-950 px-4 py-10">
       <img

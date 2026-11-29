@@ -54,6 +54,7 @@ describe('Home', () => {
       }),
     ).toBeInTheDocument()
     expect(await screen.findByText('12 datasets')).toBeInTheDocument()
+    expect(document.title).toBe('NEXO')
     expect(screen.getByText('El punto de partida')).toBeInTheDocument()
     expect(screen.getByText('Qué es NEXO')).toBeInTheDocument()
     expect(screen.getByText('Workflow')).toBeInTheDocument()

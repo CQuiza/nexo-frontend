@@ -18,6 +18,7 @@ import { useAuth } from '@/features/auth/auth-context'
 import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { BrandMark } from '@/shared/ui/BrandMark'
 import { Badge } from '@/shared/ui/Badge'
+import { useDocumentTitle } from '@/shared/seo/useDocumentTitle'
 
 type Item = {
   to: string
@@ -64,6 +65,7 @@ export function AppLayout() {
   const tenantName = tenant?.name ?? 'ACME'
   const tenantSlug = tenant?.slug ?? 'acme'
   const impersonatedBy = tenant?.impersonated_by
+  useDocumentTitle(`${tenantSlug} · Gestión`)
   const initials = (auth.user?.full_name ?? auth.user?.email ?? 'NX')
     .split(/\s+/)
     .map((part) => part[0])

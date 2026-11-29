@@ -6,7 +6,7 @@ export function PublicLegalPage() {
   const name = portal.data?.tenant.name ?? 'NEXO'
   const legal = portal.data?.legal
   useSeo({
-    title: `Privacidad y términos · ${name}`,
+    title: 'Privacidad y términos',
     description: 'Aviso de privacidad, términos de uso y licencias del portal de datos abiertos.',
   })
 

@@ -42,7 +42,7 @@ export function PublicDatasetPage() {
     : ''
 
   useSeo({
-    title: dataset ? `${dataset.name} · Datos abiertos` : 'Dataset',
+    title: dataset ? dataset.name : 'Dataset',
     description: dataset?.description || 'Detalle de dataset público.',
     canonical: dataset ? `${window.location.origin}/catalogo/${dataset.id}` : undefined,
     jsonLd: dataset

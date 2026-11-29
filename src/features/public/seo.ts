@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { brandDocumentTitle } from './brand'
 
 function upsertMeta(attribute: 'name' | 'property', key: string, content: string) {
   let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`)
@@ -12,17 +13,20 @@ function upsertMeta(attribute: 'name' | 'property', key: string, content: string
 
 export function useSeo({
   title,
+  tabTitle,
   description,
   jsonLd,
   canonical,
 }: {
   title: string
+  /** Título de la pestaña; si se omite se usa `title`. */
+  tabTitle?: string
   description: string
   jsonLd?: Record<string, unknown>
   canonical?: string
 }) {
   useEffect(() => {
-    document.title = title
+    document.title = brandDocumentTitle(tabTitle ?? title)
     upsertMeta('name', 'description', description)
     upsertMeta('property', 'og:title', title)
     upsertMeta('property', 'og:description', description)
@@ -47,5 +51,5 @@ export function useSeo({
     return () => {
       if (script) script.remove()
     }
-  }, [title, description, canonical, jsonLd])
+  }, [title, tabTitle, description, canonical, jsonLd])
 }

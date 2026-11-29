@@ -2,6 +2,7 @@ import { Globe2, LogOut, ScrollText } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { usePlatformAuth } from '@/features/auth/auth-context'
 import { BrandMark } from '@/shared/ui/BrandMark'
+import { useDocumentTitle } from '@/shared/seo/useDocumentTitle'
 
 const items = [
   { to: '/admin/tenants', label: 'Tenants', icon: Globe2 },
@@ -10,6 +11,7 @@ const items = [
 
 export function AdminLayout() {
   const auth = usePlatformAuth()
+  useDocumentTitle('Consola · NEXO')
 
   return (
     <div className="theme-dark flex min-h-screen bg-ink-950 text-canvas">

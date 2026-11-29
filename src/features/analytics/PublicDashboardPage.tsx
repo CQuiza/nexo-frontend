@@ -8,7 +8,7 @@ export function PublicDashboardPage() {
   const { slug } = useParams<{ slug: string }>()
   const dashboard = usePublicDashboard(slug)
   useSeo({
-    title: dashboard.data ? `${dashboard.data.dashboard.title} · Tablero público` : 'Tablero público',
+    title: dashboard.data ? dashboard.data.dashboard.title : 'Tablero público',
     description:
       dashboard.data?.dashboard.description || 'Tablero de indicadores con datos abiertos.',
     canonical: slug ? `${window.location.origin}/tableros/${slug}` : undefined,
