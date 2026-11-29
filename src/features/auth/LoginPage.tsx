@@ -50,9 +50,6 @@ export function LoginPage() {
             <Link to="/recuperar" className="hover:text-navy-900">
               ¿Olvidaste tu contraseña?
             </Link>
-            <Link to="/" className="hover:text-navy-900">
-              Volver al portal
-            </Link>
           </div>
         }
       />

@@ -50,15 +50,23 @@ describe('Home', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: 'Datos públicos para entender y transformar el territorio.',
+        name: 'NEXO',
       }),
     ).toBeInTheDocument()
-    expect(await screen.findByText('12')).toBeInTheDocument()
+    expect(await screen.findByText('12 datasets')).toBeInTheDocument()
     expect(screen.getByText('El punto de partida')).toBeInTheDocument()
     expect(screen.getByText('Qué es NEXO')).toBeInTheDocument()
     expect(screen.getByText('Workflow')).toBeInTheDocument()
     expect(screen.getByText('Capacidades')).toBeInTheDocument()
     expect(screen.getByText('Beneficios')).toBeInTheDocument()
+    expect(screen.getByText('Una sola publicación')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Conectemos las dependencias y su público.' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Agendar reunión' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('mailto:datos@nexo.mx'),
+    )
     expect(screen.getByRole('link', { name: /Explorar catálogo/ })).toHaveAttribute(
       'href',
       '/catalogo',

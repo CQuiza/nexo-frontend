@@ -9,21 +9,20 @@ export function AuthShell({ children }: { children: ReactNode }) {
       <div className="pointer-events-none absolute inset-x-0 top-1.5 h-0.5 bg-gold" />
 
       <div className="relative w-full max-w-md">
-        <div className="mb-4 flex items-center gap-2.5">
+        <Link
+          to="/"
+          className="mb-4 inline-flex items-center gap-2.5"
+          aria-label="NEXO, volver al portal"
+        >
           <span className="grid h-8 w-8 place-items-center bg-ink-900 text-sand">
             <BrandMark size={16} />
           </span>
-          <span className="font-display text-sm font-bold tracking-[0.12em] text-ink-900">NEXO</span>
-        </div>        {children}
+          <span className="font-display text-sm font-bold tracking-[0.12em] text-ink-900">
+            NEXO
+          </span>
+        </Link>
 
-        <div className="mt-5 flex justify-between gap-4 border-t border-ink-900/25 pt-3 text-[11px] font-semibold text-ink-500">
-          <Link to="/" className="transition-colors hover:text-ink-900">
-            Volver al portal
-          </Link>
-          <Link to="/login" className="transition-colors hover:text-ink-900">
-            Acceso de organización
-          </Link>
-        </div>
+        {children}
       </div>
     </main>
   )

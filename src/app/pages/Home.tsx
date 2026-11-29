@@ -15,7 +15,6 @@ import { Link } from 'react-router-dom'
 import { usePublicPortal } from '@/features/public/api'
 import { useSeo } from '@/features/public/seo'
 import { BrandMark } from '@/shared/ui/BrandMark'
-import { Kpi } from '@/shared/ui/Kpi'
 
 const problemas = [
   {
@@ -153,12 +152,38 @@ const perfiles = [
   },
 ]
 
+const garantias = [
+  {
+    label: 'Versión',
+    title: 'Una sola publicación',
+    detail: 'Portal, visor, tableros y API leen la misma versión aprobada.',
+  },
+  {
+    label: 'Revisión',
+    title: 'Autor y revisor separados',
+    detail: 'Quien propone no firma. Ningún cambio se autoaprueba.',
+  },
+  {
+    label: 'Trazabilidad',
+    title: 'Cada campo auditado',
+    detail: 'Actor, acción, entidad y fecha quedan registrados.',
+  },
+  {
+    label: 'Despliegue',
+    title: 'Infraestructura propia',
+    detail: 'Operación on-prem, sin dependencia de servicios externos.',
+  },
+]
+
 export function Home() {
   const portal = usePublicPortal()
   const name = portal.data?.tenant.branding.name ?? 'NEXO'
   const datasetTotal = portal.data?.dataset_total ?? 0
-  const dashboardTotal = portal.data?.dashboard_total ?? 0
-  const categoryTotal = portal.data?.categories.length ?? 0
+  const contact = portal.data?.legal.contact ?? ''
+  const isEmail = /\S+@\S+\.\S+/.test(contact)
+  const agenda = isEmail
+    ? `mailto:${contact}?subject=${encodeURIComponent('Reunión NEXO')}`
+    : '/legal'
   const count = (value: number) => (portal.data ? new Intl.NumberFormat('es-MX').format(value) : '—')
 
   useSeo({
@@ -186,16 +211,20 @@ export function Home() {
             </Link>
           </div>
 
-          <div className="grid items-end gap-10 pt-7 lg:grid-cols-[minmax(0,1fr)_430px] lg:gap-14">
+          <div className="grid items-end gap-10 pt-8 xl:grid-cols-[minmax(0,1fr)_430px] xl:gap-14">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-gold">
-                {name} · Plataforma de datos territoriales
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-gold">
+                Datos territoriales · gobernanza · publicación
               </p>
-              <h1 className="mt-3 font-display text-[clamp(36px,5.2vw,64px)] font-bold leading-[1.02] tracking-[-0.03em] text-ink-900">
-                Datos públicos para entender y transformar el territorio.
+              <h1 className="mt-2 font-display text-[clamp(84px,11.5vw,150px)] font-bold leading-[0.8] tracking-[-0.045em] text-ink-900">
+                NEXO
               </h1>
-              <div aria-hidden="true" className="mt-5 h-[3px] w-24 bg-gold" />
-              <p className="measure mt-5 text-[16px] leading-relaxed text-ink-700">
+              <div aria-hidden="true" className="mt-5 h-[3px] w-full bg-gold" />
+
+              <p className="mt-5 max-w-[560px] text-[19px] font-semibold leading-[1.45] text-ink-900">
+                Datos públicos para entender y transformar el territorio.
+              </p>
+              <p className="measure mt-3 text-[15px] leading-relaxed text-ink-600">
                 NEXO conecta a las dependencias de una organización entre sí y con su público
                 interesado: un catálogo común, cada cambio revisado y una sola versión publicada.
               </p>
@@ -284,11 +313,16 @@ export function Home() {
             </figure>
           </div>
 
-          <div className="mt-10 grid gap-6 border-t border-ink-900/25 pt-5 sm:grid-cols-2 lg:grid-cols-4">
-            <Kpi label="Datasets publicados" value={count(datasetTotal)} detail="Activos y públicos" />
-            <Kpi label="Tableros públicos" value={count(dashboardTotal)} detail="Sobre campos abiertos" />
-            <Kpi label="Categorías" value={count(categoryTotal)} detail="Temáticas del catálogo" />
-            <Kpi label="Versión vigente" value="Única" detail="Aprobada y auditable" />
+          <div className="mt-10 grid gap-px border border-ink-900/20 bg-ink-900/10 sm:grid-cols-2 lg:grid-cols-4">
+            {garantias.map((garantia) => (
+              <div key={garantia.label} className="bg-canvas p-4">
+                <p className="micro">{garantia.label}</p>
+                <p className="mt-2 text-[14px] font-bold text-ink-900">{garantia.title}</p>
+                <p className="mt-1 text-[11.5px] leading-relaxed text-ink-500">
+                  {garantia.detail}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -331,11 +365,13 @@ export function Home() {
       </section>
 
       {/* Objetivo / para qué sirve */}
-      <section id="plataforma" className="border-b border-ink-900/25 bg-ink-50">
+      <section id="plataforma" className="border-b border-ink-900/25 bg-sand">
         <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16">
             <div>
-              <p className="micro">Qué es NEXO</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-900/60">
+                Qué es NEXO
+              </p>
               <h2 className="mt-2 font-display text-[clamp(30px,3.8vw,48px)] font-bold leading-[1.04] tracking-[-0.025em] text-ink-900">
                 Un solo nodo para integrar, gobernar y publicar datos territoriales.
               </h2>
@@ -352,8 +388,8 @@ export function Home() {
                   'Publicación consistente en portal, visor, tableros y API.',
                   'Auditoría de cada propuesta, aprobación y publicación.',
                 ].map((item) => (
-                  <li key={item} className="flex gap-3 text-[13px] leading-relaxed text-ink-700">
-                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 bg-gold" />
+                  <li key={item} className="flex gap-3 text-[13px] leading-relaxed text-ink-800">
+                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 bg-ink-900" />
                     {item}
                   </li>
                 ))}
@@ -361,7 +397,9 @@ export function Home() {
             </div>
 
             <div className="border-t-2 border-ink-900">
-              <p className="micro pt-3">Para qué sirve</p>
+              <p className="pt-3 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-900/60">
+                Para qué sirve
+              </p>
               {perfiles.map(({ icon: Icon, title, detail }) => (
                 <div
                   key={title}
@@ -534,37 +572,67 @@ export function Home() {
         </div>
       </section>
 
-      {/* CTA final */}
-      <section className="bg-ink-900 text-canvas">
-        <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-18">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-            <div>
-              <div aria-hidden="true" className="h-[3px] w-20 bg-sand" />
-              <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.16em] text-sand">
-                Datos publicados mediante gobernanza
-              </p>
-              <h2 className="mt-3 max-w-[22ch] font-display text-[clamp(30px,3.8vw,48px)] font-bold leading-[1.04] tracking-[-0.02em]">
-                Explora lo que la organización ya publicó.
-              </h2>
-              <p className="measure mt-3 text-[14px] leading-relaxed text-canvas/70">
-                Consulta abierta para catálogo, visor y tableros. La API requiere una llave con
-                scopes y cuota.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              <Link
-                to="/catalogo"
-                className="inline-flex h-12 items-center justify-center gap-2 border border-sand bg-sand px-6 text-[12px] font-bold uppercase tracking-[0.1em] text-ink-900 transition-colors hover:border-sand-deep hover:bg-sand-deep"
-              >
-                Ir al catálogo
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
-              <Link
-                to="/desarrolladores"
-                className="inline-flex h-12 items-center justify-center gap-2 border border-canvas/30 px-6 text-[12px] font-bold uppercase tracking-[0.1em] text-canvas transition-colors hover:border-canvas hover:bg-white/5"
-              >
-                Documentación API
-              </Link>
+      {/* Contacto */}
+      <section id="contacto" aria-labelledby="contacto-title" className="bg-canvas">
+        <div className="mx-auto max-w-shell overflow-hidden px-5 pb-4 pt-12 sm:px-8">
+          <span
+            aria-hidden="true"
+            className="block select-none whitespace-nowrap font-display text-[clamp(56px,13vw,170px)] font-bold leading-[0.8] tracking-[-0.03em] text-ink-900/[0.12]"
+          >
+            CONTACTO
+          </span>
+        </div>
+
+        <div className="bg-sand px-5 pb-14 pt-0 sm:px-8">
+          <div className="mx-auto max-w-shell">
+            <div className="chamfer grid gap-8 bg-ink-900 p-7 text-canvas sm:p-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-end lg:gap-10">
+              <div>
+                <h2
+                  id="contacto-title"
+                  className="max-w-[460px] font-display text-[clamp(26px,2.8vw,38px)] font-bold leading-[1.1] text-canvas"
+                >
+                  Conectemos las dependencias y su público.
+                </h2>
+
+                {contact ? (
+                  isEmail ? (
+                    <a
+                      href={agenda}
+                      className="mt-4 inline-block border-b border-sand/50 pb-1 text-[clamp(18px,2vw,26px)] font-bold text-sand transition-colors hover:border-sand"
+                    >
+                      {contact}
+                    </a>
+                  ) : (
+                    <p className="mt-4 text-[clamp(18px,2vw,26px)] font-bold text-sand">
+                      {contact}
+                    </p>
+                  )
+                ) : (
+                  <Link
+                    to="/legal"
+                    className="mt-4 inline-block border-b border-sand/50 pb-1 text-[clamp(18px,2vw,26px)] font-bold text-sand transition-colors hover:border-sand"
+                  >
+                    Contacto en el aviso legal
+                  </Link>
+                )}
+
+                <p className="mt-3 max-w-[420px] text-[13.5px] leading-relaxed text-canvas/70">
+                  Revisamos el catálogo, las dependencias y el esquema de publicación en una sesión
+                  de diagnóstico.
+                </p>
+              </div>
+
+              <div>
+                <a
+                  href={agenda}
+                  className="inline-flex h-12 w-full items-center justify-center border border-sand bg-sand px-6 text-[12px] font-bold uppercase tracking-[0.1em] text-ink-900 transition-colors hover:border-sand-deep hover:bg-sand-deep"
+                >
+                  Agendar reunión
+                </a>
+                <p className="mt-3 text-center text-[10.5px] uppercase tracking-[0.14em] text-canvas/55">
+                  Instalación on-prem
+                </p>
+              </div>
             </div>
           </div>
         </div>

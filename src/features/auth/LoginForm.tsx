@@ -53,17 +53,12 @@ export function LoginForm({ session, title, subtitle, onSuccess, footer }: Props
   }
 
   return (
-    <section className="w-full max-w-md rounded-2xl bg-white p-8 shadow-card">
-      <div className="mb-6 flex items-center gap-3">
-        <span className="grid h-10 w-10 place-items-center rounded-xl bg-navy-900 text-sm font-bold text-white">
-          NX
-        </span>
-        <div>
-          <p className="text-xs uppercase tracking-widest text-navy-400">NEXO</p>
-          <h1 className="text-xl font-bold text-navy-900">{title}</h1>
-        </div>
+    <section className="w-full max-w-md border border-line bg-surface p-8">
+      <div className="mb-6">
+        <p className="micro">NEXO</p>
+        <h1 className="mt-1 font-display text-2xl font-bold text-ink-900">{title}</h1>
       </div>
-      <p className="mb-6 text-sm text-navy-500">{subtitle}</p>
+      <p className="mb-6 text-[13px] text-ink-500">{subtitle}</p>
 
       {step === 'credentials' ? (
         <form className="space-y-4" onSubmit={submitCredentials}>
@@ -84,7 +79,7 @@ export function LoginForm({ session, title, subtitle, onSuccess, footer }: Props
             required
           />
           {session.error ? (
-            <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{session.error}</p>
+            <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">{session.error}</p>
           ) : null}
           <Button type="submit" className="w-full" loading={session.isLoading}>
             Entrar
@@ -119,7 +114,7 @@ export function LoginForm({ session, title, subtitle, onSuccess, footer }: Props
             required
           />
           {session.error ? (
-            <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{session.error}</p>
+            <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">{session.error}</p>
           ) : null}
           <Button type="submit" className="w-full" loading={session.isLoading}>
             Activar y entrar
@@ -142,7 +137,7 @@ export function LoginForm({ session, title, subtitle, onSuccess, footer }: Props
             required
           />
           {session.error ? (
-            <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{session.error}</p>
+            <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">{session.error}</p>
           ) : null}
           <Button type="submit" className="w-full" loading={session.isLoading}>
             Verificar
