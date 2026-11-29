@@ -12,6 +12,10 @@
     @apply bg-canvas-app text-ink-900;
   }
 
+  section[id] {
+    scroll-margin-top: 72px;
+  }
+
   body {
     @apply min-h-screen font-sans antialiased;
     font-variant-numeric: tabular-nums;
