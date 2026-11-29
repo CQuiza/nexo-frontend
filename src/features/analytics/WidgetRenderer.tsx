@@ -45,7 +45,7 @@ export function WidgetRenderer({
 }) {
   if (result.error) {
     return (
-      <div className="rounded-lg bg-red-50 p-4 text-sm text-red-700" role="alert">
+      <div className="border border-danger/30 bg-danger/5 p-4 text-[13px] text-danger" role="alert">
         {result.error}
       </div>
     )

@@ -43,13 +43,13 @@ export function ApiKeysPage() {
   return (
     <div className="space-y-5">
       <header>
-        <p className="text-xs uppercase tracking-widest text-navy-400">Ajustes</p>
-        <h2 className="flex items-center gap-2 text-2xl font-bold text-navy-900"><KeyRound className="h-5 w-5 text-plaza-600" aria-hidden />API keys</h2>
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">Ajustes</p>
+        <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-ink-900"><KeyRound className="h-5 w-5 text-gold" aria-hidden />API keys</h2>
         <p className="mt-1 text-sm text-navy-500">Credenciales para consumidores externos con scopes y cuotas.</p>
       </header>
 
       {token ? (
-        <div className="rounded-xl border border-plaza-200 bg-plaza-50 p-4 text-sm">
+        <div className="rounded-xl border border-success/30 bg-success/10 p-4 text-sm">
           <p className="font-semibold text-plaza-900">Copia esta clave ahora; no se mostrará de nuevo.</p>
           <code className="mt-2 block break-all rounded bg-white p-3 text-xs text-navy-800">{token}</code>
         </div>

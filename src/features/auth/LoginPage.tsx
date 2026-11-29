@@ -16,10 +16,10 @@ export function LoginPage() {
   if (auth.isAuthenticated && auth.recoveryCodes.length === 0) {
     return (
       <AuthShell>
-        <section className="rounded-2xl bg-white p-8 shadow-card">
-          <p className="text-xs uppercase tracking-widest text-navy-400">NEXO</p>
-          <h1 className="mt-2 text-xl font-bold text-navy-900">Sesión activa</h1>
-          <p className="mt-2 text-sm text-navy-500">
+        <section className="border border-line bg-surface p-8">
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">NEXO</p>
+          <h1 className="mt-2 font-display text-2xl font-bold text-ink-900">Sesión activa</h1>
+          <p className="mt-2 text-[13px] text-ink-500">
             {auth.user?.full_name ?? auth.user?.email} ya tiene una sesión en{' '}
             {tenant?.name ?? 'esta organización'}.
           </p>
@@ -46,8 +46,8 @@ export function LoginPage() {
         }
         onSuccess={() => navigate(target, { replace: true })}
         footer={
-          <div className="flex flex-wrap justify-between gap-2 text-xs text-navy-500">
-            <Link to="/recuperar" className="hover:text-navy-900">
+          <div className="flex flex-wrap justify-between gap-2 text-[11px] text-ink-500">
+            <Link to="/recuperar" className="hover:text-ink-900">
               ¿Olvidaste tu contraseña?
             </Link>
           </div>

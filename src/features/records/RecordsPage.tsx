@@ -365,10 +365,10 @@ export function RecordsPage() {
 
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-widest text-navy-400">
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">
             {dataset.slug} · v{published.version_number}
           </p>
-          <h2 className="text-2xl font-bold text-navy-900">Registros</h2>
+          <h2 className="font-display text-2xl font-bold text-ink-900">Registros</h2>
           <p className="mt-1 text-sm text-navy-500">
             Tabla generada desde el esquema; los campos restringidos solo se muestran a usuarios
             internos.
@@ -503,7 +503,7 @@ export function RecordsPage() {
       <section className="rounded-xl bg-white p-5 shadow-card">
         {records.isLoading ? <p className="text-sm text-navy-500">Cargando registros…</p> : null}
         {records.error ? (
-          <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+          <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">
             {records.error instanceof Error ? records.error.message : 'No se pudo consultar.'}
           </p>
         ) : null}

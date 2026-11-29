@@ -47,8 +47,8 @@ export function NotificationPreferencesPage() {
   return (
     <div className="max-w-3xl space-y-5">
       <header>
-        <p className="text-xs uppercase tracking-widest text-navy-400">Ajustes</p>
-        <h2 className="text-2xl font-bold text-navy-900">Preferencias de notificación</h2>
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">Ajustes</p>
+        <h2 className="font-display text-2xl font-bold text-ink-900">Preferencias de notificación</h2>
         <p className="mt-1 text-sm text-navy-500">
           Elige qué avisos recibes en la campana y por correo. Los avisos críticos de seguridad no
           se pueden desactivar.

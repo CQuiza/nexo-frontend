@@ -5,7 +5,7 @@ import { useAuth, usePlatformAuth } from './auth-context'
 
 function AuthLoading() {
   return (
-    <main className="grid min-h-screen place-items-center bg-navy-50">
+    <main className="grid min-h-screen place-items-center bg-canvas-app">
       <Spinner label="Verificando sesión" />
     </main>
   )

@@ -285,7 +285,7 @@ export function DashboardPage() {
       <header className="grid gap-3 rounded-xl bg-white p-5 shadow-card md:grid-cols-[1fr_180px]">
         <div className="space-y-2">
           <input
-            className="w-full border-0 p-0 text-2xl font-bold text-navy-900 focus:ring-0"
+            className="w-full border-0 p-0 font-display text-2xl font-bold text-ink-900 focus:ring-0"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             readOnly={!canWrite}
@@ -331,7 +331,7 @@ export function DashboardPage() {
         </div>
       </header>
 
-      {error ? <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">{error}</p> : null}
 
       <div className="flex flex-wrap items-end gap-2 rounded-xl bg-white p-4 shadow-card">
         <label className="text-sm text-navy-700">
@@ -350,7 +350,7 @@ export function DashboardPage() {
 
       {data.isLoading ? <p className="text-sm text-navy-500">Calculando widgets…</p> : null}
       {data.isError ? (
-        <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+        <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">
           {data.error instanceof Error ? data.error.message : 'No se pudieron calcular los widgets.'}
         </p>
       ) : null}

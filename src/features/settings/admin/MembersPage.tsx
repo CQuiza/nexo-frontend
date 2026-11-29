@@ -97,9 +97,9 @@ export function MembersPage() {
   return (
     <div className="space-y-5">
       <header>
-        <p className="text-xs uppercase tracking-widest text-navy-400">Ajustes</p>
-        <h2 className="flex items-center gap-2 text-2xl font-bold text-navy-900">
-          <Users className="h-5 w-5 text-plaza-600" aria-hidden />
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">Ajustes</p>
+        <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-ink-900">
+          <Users className="h-5 w-5 text-gold" aria-hidden />
           Usuarios y miembros
         </h2>
         <p className="mt-1 text-sm text-navy-500">Invita, suspende y administra el acceso al tenant.</p>
@@ -219,7 +219,7 @@ export function MembersPage() {
                 Confirmo que restablezco el TOTP de {resetTarget.email}.
               </label>
               {resetError ? (
-                <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{resetError}</p>
+                <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">{resetError}</p>
               ) : null}
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="secondary" onClick={() => setResetTarget(null)}>

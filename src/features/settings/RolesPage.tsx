@@ -118,8 +118,8 @@ export function RolesPage() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-xs uppercase tracking-widest text-navy-400">Ajustes</p>
-        <h2 className="text-2xl font-bold text-navy-900">Roles y permisos</h2>
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">Ajustes</p>
+        <h2 className="font-display text-2xl font-bold text-ink-900">Roles y permisos</h2>
         <p className="mt-1 text-sm text-navy-500">
           Los roles de sistema son plantillas inmutables; puedes crear roles propios y ajustar su
           matriz.
@@ -190,7 +190,7 @@ export function RolesPage() {
                     <span
                       className={`rounded px-1.5 py-0.5 text-[10px] uppercase ${
                         role.is_system
-                          ? 'bg-accent-100 text-accent-800'
+                          ? 'bg-info/10 text-info'
                           : 'bg-plaza-100 text-plaza-800'
                       }`}
                     >

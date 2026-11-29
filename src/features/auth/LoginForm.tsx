@@ -89,11 +89,11 @@ export function LoginForm({ session, title, subtitle, onSuccess, footer }: Props
 
       {step === 'setup' && session.setup ? (
         <form className="space-y-4" onSubmit={submitCode}>
-          <div className="flex items-center gap-2 rounded-md bg-plaza-50 p-3 text-sm text-plaza-800">
+          <div className="flex items-center gap-2 border border-success/30 bg-success/10 p-3 text-[13px] text-success">
             <QrCode className="h-4 w-4" aria-hidden />
             Configura tu segundo factor para continuar.
           </div>
-          <div className="mx-auto w-fit rounded-lg border border-navy-100 bg-white p-3">
+          <div className="mx-auto w-fit border border-line bg-surface p-3">
             <QRCodeSVG
               value={session.setup.otpauth_uri}
               size={168}
@@ -102,8 +102,8 @@ export function LoginForm({ session, title, subtitle, onSuccess, footer }: Props
               title="Código QR para configurar TOTP"
             />
           </div>
-          <p className="text-center text-xs text-navy-400">
-            Clave manual: <code className="text-navy-700">{session.setup.secret}</code>
+          <p className="text-center text-[11px] text-ink-400">
+            Clave manual: <code className="text-ink-700">{session.setup.secret}</code>
           </p>
           <Input
             label="Código de 6 dígitos"
@@ -124,7 +124,7 @@ export function LoginForm({ session, title, subtitle, onSuccess, footer }: Props
 
       {step === 'mfa' ? (
         <form className="space-y-4" onSubmit={submitCode}>
-          <div className="flex items-center gap-2 rounded-md bg-accent-50 p-3 text-sm text-accent-800">
+          <div className="flex items-center gap-2 border border-info/30 bg-info/10 p-3 text-[13px] text-info">
             <ShieldCheck className="h-4 w-4" aria-hidden />
             Introduce el código de tu aplicación autenticadora.
           </div>
@@ -147,11 +147,11 @@ export function LoginForm({ session, title, subtitle, onSuccess, footer }: Props
 
       {step === 'recovery' ? (
         <div className="space-y-4">
-          <div className="flex items-center gap-2 rounded-md bg-amber-50 p-3 text-sm text-amber-800">
+          <div className="flex items-center gap-2 border border-warning/30 bg-warning/10 p-3 text-[13px] text-warning">
             <KeyRound className="h-4 w-4" aria-hidden />
             Guarda estos códigos de recuperación. No se volverán a mostrar.
           </div>
-          <div className="grid grid-cols-2 gap-2 rounded-lg border border-navy-100 bg-navy-50 p-4 font-mono text-sm text-navy-800">
+          <div className="grid grid-cols-2 gap-2 border border-line bg-ink-50 p-4 font-mono text-[12px] text-ink-800">
             {session.recoveryCodes.map((item) => (
               <span key={item}>{item}</span>
             ))}
@@ -162,7 +162,7 @@ export function LoginForm({ session, title, subtitle, onSuccess, footer }: Props
         </div>
       ) : null}
 
-      {footer ? <div className="mt-6 border-t border-navy-100 pt-4">{footer}</div> : null}
+      {footer ? <div className="mt-6 border-t border-line pt-4">{footer}</div> : null}
     </section>
   )
 }

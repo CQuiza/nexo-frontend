@@ -23,7 +23,7 @@ function problemMessage(error: unknown): string {
 }
 
 function statusClass(status: Tenant['status']): string {
-  if (status === 'active') return 'bg-plaza-50 text-plaza-700'
+  if (status === 'active') return 'bg-success/10 text-success'
   if (status === 'suspended') return 'bg-amber-50 text-amber-700'
   return 'bg-navy-100 text-navy-500'
 }
@@ -203,8 +203,8 @@ export function PlatformTenantsPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-widest text-navy-400">Consola de plataforma</p>
-          <h2 className="text-2xl font-bold text-white">Tenants</h2>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">Consola de plataforma</p>
+          <h2 className="font-display text-2xl font-bold text-white">Tenants</h2>
           <p className="mt-1 text-sm text-navy-300">
             Alta, estado, límites e impersonación auditada. La sesión de plataforma exige TOTP.
           </p>
@@ -284,7 +284,7 @@ export function PlatformTenantsPage() {
         ) : tenantsQuery.isLoading ? (
           <Spinner label="Cargando tenants" />
         ) : tenantsQuery.isError ? (
-          <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+          <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">
             {tenantsQuery.error.message}
           </p>
         ) : tenants.length === 0 ? (

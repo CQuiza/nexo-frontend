@@ -76,7 +76,7 @@ export function TenantSettingsPage() {
 
   if (settings.isLoading) return <p className="text-sm text-navy-500">Cargando configuración…</p>
   if (settings.error) {
-    return <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">No se pudo cargar la configuración.</p>
+    return <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">No se pudo cargar la configuración.</p>
   }
 
   const limits = usage.data?.limits ?? {}
@@ -86,8 +86,8 @@ export function TenantSettingsPage() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-widest text-navy-400">Ajustes</p>
-          <h2 className="flex items-center gap-2 text-2xl font-bold text-navy-900">
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">Ajustes</p>
+          <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-ink-900">
             <Building2 className="h-5 w-5 text-gold" aria-hidden />
             Organización y logo
           </h2>
@@ -103,7 +103,7 @@ export function TenantSettingsPage() {
           </Button>
         ) : null}
       </header>
-      {error ? <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">{error}</p> : null}
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {[
@@ -159,7 +159,7 @@ export function TenantSettingsPage() {
         </div>
 
         <aside className="h-fit rounded-xl bg-white p-5 shadow-card">
-          <p className="text-xs uppercase tracking-widest text-navy-400">Vista previa</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">Vista previa</p>
           <div className="mt-3 overflow-hidden rounded-lg border border-navy-100">
             <div className="bg-ink-900 p-5 text-canvas">
               <div className="flex items-center gap-2">

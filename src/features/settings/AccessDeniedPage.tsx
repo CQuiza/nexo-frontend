@@ -18,30 +18,30 @@ export function AccessDeniedPage() {
   const permission = state.permission
 
   return (
-    <div className="mx-auto max-w-lg rounded-xl bg-white p-8 text-center shadow-card">
-      <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-red-50 text-red-600">
+    <div className="mx-auto max-w-lg border border-line bg-surface p-8 text-center">
+      <span className="mx-auto grid h-12 w-12 place-items-center bg-danger/10 text-danger">
         <ShieldOff className="h-6 w-6" aria-hidden />
       </span>
-      <h2 className="mt-4 text-xl font-bold text-navy-900">Acceso denegado</h2>
-      <p className="mt-2 text-sm text-navy-500">
+      <h2 className="mt-4 font-display text-2xl font-bold text-ink-900">Acceso denegado</h2>
+      <p className="mt-2 text-[13px] leading-relaxed text-ink-500">
         Tu cuenta no tiene permiso para{' '}
         {permission ? (LABELS[permission] ?? permission) : 'esta sección'}.
         {state.from ? ' La ruta solicitada no se abrió.' : ''}
       </p>
-      <p className="mt-3 rounded-md bg-navy-50 p-3 text-xs text-navy-500">
+      <p className="mt-3 border border-line bg-ink-50 p-3 text-[11.5px] leading-relaxed text-ink-500">
         Pide a un administrador de la organización que revise tus roles o el ámbito de tu
         dependencia.
       </p>
       <div className="mt-6 flex justify-center gap-3">
         <Link
           to="/gestion/catalogo"
-          className="rounded-md bg-plaza-600 px-4 py-2 text-sm font-semibold text-white hover:bg-plaza-700"
+          className="inline-flex h-10 items-center border border-ink-900 bg-ink-900 px-4 text-[10.5px] font-bold uppercase tracking-[0.08em] text-canvas transition-colors hover:bg-ink-950"
         >
           Volver al catálogo
         </Link>
         <Link
           to="/"
-          className="rounded-md border border-navy-200 px-4 py-2 text-sm font-semibold text-navy-700 hover:bg-navy-50"
+          className="inline-flex h-10 items-center border border-ink-900/40 px-4 text-[10.5px] font-bold uppercase tracking-[0.08em] text-ink-900 transition-colors hover:border-ink-900"
         >
           Portal público
         </Link>

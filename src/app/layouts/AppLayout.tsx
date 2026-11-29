@@ -175,7 +175,7 @@ export function AppLayout() {
                 type="button"
                 onClick={() => void auth.logout()}
                 className="grid h-9 w-9 place-items-center border border-line text-ink-600 transition-colors hover:border-ink-900 hover:text-ink-900 lg:hidden"
-                aria-label="Cerrar sesión"
+                aria-label="Salir de la cuenta en móvil"
               >
                 <LogOut className="h-4 w-4" aria-hidden />
               </button>

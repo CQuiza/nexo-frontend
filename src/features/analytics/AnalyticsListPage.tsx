@@ -8,7 +8,7 @@ import { useToast } from '@/shared/ui/toast-context'
 
 const STATUS_STYLES: Record<string, string> = {
   draft: 'bg-amber-50 text-amber-700',
-  published: 'bg-plaza-50 text-plaza-700',
+  published: 'bg-success/10 text-success',
   archived: 'bg-navy-100 text-navy-500',
 }
 
@@ -43,8 +43,8 @@ export function AnalyticsListPage() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-widest text-navy-400">Analítica</p>
-          <h2 className="text-2xl font-bold text-navy-900">Indicadores y tableros</h2>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">Analítica</p>
+          <h2 className="font-display text-2xl font-bold text-ink-900">Indicadores y tableros</h2>
           <p className="mt-1 text-sm text-navy-500">
             KPIs, series y tablas construidos desde los metadatos de cada dataset.
           </p>
@@ -59,7 +59,7 @@ export function AnalyticsListPage() {
 
       {dashboards.isLoading ? <p className="text-sm text-navy-500">Cargando tableros…</p> : null}
       {dashboards.isError ? (
-        <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+        <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">
           {dashboards.error instanceof Error
             ? dashboards.error.message
             : 'No se pudieron cargar los tableros.'}
@@ -109,7 +109,7 @@ export function AnalyticsListPage() {
                     href={`/tableros/${dashboard.slug}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-plaza-700 hover:underline"
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-ink-900 hover:underline"
                   >
                     <ExternalLink className="h-4 w-4" aria-hidden />
                     Público
