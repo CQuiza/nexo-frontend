@@ -3,6 +3,8 @@ import { ArrowLeft, Copy, Download, ExternalLink, MapPinned } from 'lucide-react
 import { Link, useParams } from 'react-router-dom'
 import { downloadPublicDataset, usePublicDataset } from '@/features/public/api'
 import { useSeo } from '@/features/public/seo'
+import { Badge } from '@/shared/ui/Badge'
+import { Table } from '@/shared/ui/Table'
 
 const TYPE_LABELS: Record<string, string> = {
   string: 'Texto',
@@ -68,16 +70,27 @@ export function PublicDatasetPage() {
   })
 
   if (detail.isLoading) {
-    return <div className="mx-auto max-w-7xl px-5 py-10 text-sm text-navy-500">Cargando dataset…</div>
+    return (
+      <div className="mx-auto max-w-shell px-5 py-10 text-[13px] text-ink-500">
+        Cargando dataset…
+      </div>
+    )
   }
   if (detail.error || !detail.data || !dataset) {
     return (
-      <div className="mx-auto max-w-lg px-5 py-16 text-center">
-        <h1 className="text-2xl font-bold text-navy-900">Dataset no encontrado</h1>
-        <p className="mt-2 text-sm text-navy-500">
+      <div className="mx-auto max-w-lg px-5 py-20 text-center">
+        <p className="micro">Dataset</p>
+        <h1 className="mt-2 font-display text-2xl font-bold text-ink-900">
+          Dataset no encontrado
+        </h1>
+        <p className="mt-2 text-[13px] text-ink-500">
           El dataset no existe o no está publicado.
         </p>
-        <Link to="/catalogo" className="mt-4 inline-block text-sm font-semibold text-plaza-700 underline">
+        <Link
+          to="/catalogo"
+          className="mt-5 inline-flex h-10 items-center gap-2 border border-ink-900 bg-ink-900 px-4 text-[10.5px] font-bold uppercase tracking-[0.1em] text-canvas"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
           Volver al catálogo
         </Link>
       </div>
@@ -115,167 +128,190 @@ export function PublicDatasetPage() {
   ]
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-5 py-10">
-      <Link to="/catalogo" className="inline-flex items-center gap-1 text-sm text-navy-500 hover:text-navy-900">
-        <ArrowLeft className="h-4 w-4" aria-hidden />
-        Catálogo
-      </Link>
+    <div className="bg-canvas">
+      <div className="mx-auto max-w-shell px-5 pb-14 pt-7 sm:px-8 lg:pb-20">
+        <Link
+          to="/catalogo"
+          className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-500 transition-colors hover:text-ink-900"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+          Catálogo
+        </Link>
 
-      <header className="rounded-xl bg-white p-6 shadow-card">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-3xl">
-            <p className="text-xs uppercase tracking-widest text-navy-400">
-              Dataset · v{detail.data.version}
-            </p>
-            <h1 className="mt-1 text-3xl font-bold text-navy-900">{dataset.name}</h1>
-            <p className="mt-3 whitespace-pre-line text-sm leading-6 text-navy-600">
-              {dataset.description || 'Sin descripción.'}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <span className="rounded-full bg-plaza-50 px-3 py-1 text-xs font-semibold text-plaza-700">
-                {dataset.license || 'Datos abiertos'}
-              </span>
-              <span className="rounded-full bg-navy-50 px-3 py-1 text-xs text-navy-600">
-                {detail.data.record_count.toLocaleString('es-MX')} registros
-              </span>
-              <span className="rounded-full bg-navy-50 px-3 py-1 text-xs text-navy-600">
-                Actualizado{' '}
-                {dataset.updated_at
-                  ? new Date(dataset.updated_at).toLocaleDateString('es-MX')
-                  : '—'}
-              </span>
+        <header className="mt-4 border border-line border-t-2 border-t-ink-900 bg-surface p-6">
+          <div className="flex flex-wrap items-start justify-between gap-5">
+            <div className="max-w-3xl">
+              <p className="micro">Dataset · v{detail.data.version}</p>
+              <h1 className="mt-2 font-display text-[clamp(28px,4vw,44px)] font-bold leading-[1.05] tracking-[-0.025em] text-ink-900">
+                {dataset.name}
+              </h1>
+              <p className="measure mt-3 whitespace-pre-line text-[13.5px] leading-relaxed text-ink-600">
+                {dataset.description || 'Sin descripción.'}
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <Badge tone="sand" shape="square">
+                  {dataset.license || 'Datos abiertos'}
+                </Badge>
+                <Badge tone="neutral" shape="square">
+                  {detail.data.record_count.toLocaleString('es-MX')} registros
+                </Badge>
+                <span className="text-[10.5px] uppercase tracking-[0.1em] text-ink-400">
+                  Actualizado{' '}
+                  {dataset.updated_at
+                    ? new Date(dataset.updated_at).toLocaleDateString('es-MX')
+                    : '—'}
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                to={`/mapa?dataset=${dataset.id}`}
+                className="inline-flex h-10 items-center gap-2 border border-ink-900 bg-ink-900 px-3.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-canvas transition-colors hover:bg-ink-950"
+              >
+                <MapPinned className="h-3.5 w-3.5" aria-hidden />
+                Ver en el mapa
+              </Link>
+              <a
+                href="#api"
+                className="inline-flex h-10 items-center gap-2 border border-ink-900/40 px-3.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-ink-900 transition-colors hover:border-ink-900"
+              >
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                API
+              </a>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              to={`/mapa?dataset=${dataset.id}`}
-              className="inline-flex items-center gap-2 rounded-md border border-navy-200 px-3 py-2 text-sm font-semibold text-navy-700 hover:bg-navy-50"
-            >
-              <MapPinned className="h-4 w-4" aria-hidden />
-              Ver en el mapa
-            </Link>
-            <a
-              href="#api"
-              className="inline-flex items-center gap-2 rounded-md border border-navy-200 px-3 py-2 text-sm font-semibold text-navy-700 hover:bg-navy-50"
-            >
-              <ExternalLink className="h-4 w-4" aria-hidden />
-              API
-            </a>
-          </div>
-        </div>
-      </header>
+        </header>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
-        <section className="space-y-5">
-          <div className="rounded-xl bg-white p-6 shadow-card">
-            <h2 className="text-lg font-bold text-navy-900">Descargas</h2>
-            <p className="mt-1 text-sm text-navy-500">
-              Se aplican masking y solo se incluyen campos públicos.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {formats.map(([format, label]) => (
-                <button
-                  key={format}
-                  onClick={() => void download(format)}
-                  className="inline-flex items-center gap-2 rounded-md bg-[var(--tenant-primary)] px-3 py-2 text-sm font-semibold text-white hover:opacity-90"
-                >
-                  <Download className="h-4 w-4" aria-hidden />
-                  {label}
-                </button>
-              ))}
-            </div>
-            {error ? <p className="mt-2 text-sm text-red-700">{error}</p> : null}
-          </div>
-
-          <div className="rounded-xl bg-white p-6 shadow-card">
-            <h2 className="text-lg font-bold text-navy-900">Metadatos</h2>
-            <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-              {metadata.map(([label, value]) => (
-                <div key={String(label)}>
-                  <dt className="text-[11px] uppercase tracking-wide text-navy-400">{label}</dt>
-                  <dd className="text-navy-700">{value ? String(value) : 'No especificado'}</dd>
-                </div>
-              ))}
-            </dl>
-            <button
-              onClick={() => void copyCitation()}
-              className="mt-4 inline-flex items-center gap-2 rounded-md border border-navy-200 px-3 py-2 text-sm font-semibold text-navy-700 hover:bg-navy-50"
-            >
-              <Copy className="h-4 w-4" aria-hidden />
-              {copied ? 'Cita copiada' : 'Copiar cita'}
-            </button>
-            <p className="mt-2 text-xs text-navy-400">{citation}</p>
-          </div>
-
-          <div className="rounded-xl bg-white p-6 shadow-card">
-            <h2 className="text-lg font-bold text-navy-900">Campos públicos</h2>
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-navy-100 text-[11px] uppercase text-navy-400">
-                  <tr>
-                    <th className="py-2 pr-3">Campo</th>
-                    <th className="py-2 pr-3">Tipo</th>
-                    <th className="py-2">Nombre técnico</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {fields.map((field) => (
-                    <tr key={field.name} className="border-b border-navy-50">
-                      <td className="py-2 pr-3 text-navy-700">{field.label}</td>
-                      <td className="py-2 pr-3 text-navy-500">
-                        {TYPE_LABELS[field.type] ?? field.type}
-                      </td>
-                      <td className="py-2 font-mono text-xs text-navy-500">{field.name}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <aside className="space-y-4">
-          <div className="rounded-xl bg-white p-5 shadow-card">
-            <h2 className="text-sm font-bold text-navy-900">Etiquetas</h2>
-            <div className="mt-2 flex flex-wrap gap-1">
-              {dataset.tags.length ? (
-                dataset.tags.map((tag) => (
-                  <Link
-                    key={tag}
-                    to={`/catalogo?etiqueta=${encodeURIComponent(tag)}`}
-                    className="rounded-full bg-navy-50 px-2 py-0.5 text-xs text-navy-600 hover:bg-navy-100"
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <section className="space-y-6">
+            <div className="border border-line bg-surface p-6">
+              <p className="micro">Archivos</p>
+              <h2 className="mt-1 text-[16px] font-bold text-ink-900">Descargas</h2>
+              <p className="mt-1 text-[12.5px] text-ink-500">
+                Se aplican masking y solo se incluyen campos públicos.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {formats.map(([format, label]) => (
+                  <button
+                    key={format}
+                    onClick={() => void download(format)}
+                    className="inline-flex h-10 items-center gap-2 border border-ink-900 bg-ink-900 px-3.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-canvas transition-colors hover:bg-ink-950"
                   >
-                    {tag}
-                  </Link>
-                ))
-              ) : (
-                <span className="text-sm text-navy-400">Sin etiquetas.</span>
-              )}
+                    <Download className="h-3.5 w-3.5" aria-hidden />
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {error ? <p className="mt-2 text-[12px] text-danger">{error}</p> : null}
             </div>
-          </div>
-          <div id="api" className="rounded-xl bg-white p-5 shadow-card">
-            <h2 className="text-sm font-bold text-navy-900">API pública</h2>
-            <code className="mt-2 block break-all rounded bg-navy-900 p-3 text-xs text-navy-100">
-              GET /api/v1/public/datasets/{dataset.id}
-            </code>
-            <a
-              href="/desarrolladores"
-              className="mt-3 inline-block text-sm font-semibold text-plaza-700 hover:underline"
-            >
-              Ver documentación de API
-            </a>
-          </div>
-          <div className="rounded-xl bg-white p-5 text-xs text-navy-500 shadow-card">
-            <p className="font-semibold text-navy-800">Privacidad</p>
-            <p className="mt-1">
-              Este dataset solo expone campos declarados públicos. Los campos restringidos no se
-              incluyen en la API, el mapa ni las descargas.
-            </p>
-            <Link to="/legal" className="mt-2 inline-block font-semibold text-plaza-700 hover:underline">
-              Aviso de privacidad
-            </Link>
-          </div>
-        </aside>
+
+            <div className="border border-line bg-surface p-6">
+              <p className="micro">Ficha</p>
+              <h2 className="mt-1 text-[16px] font-bold text-ink-900">Metadatos</h2>
+              <dl className="mt-4 grid gap-x-8 gap-y-4 text-[12.5px] sm:grid-cols-2">
+                {metadata.map(([label, value]) => (
+                  <div key={String(label)} className="border-t border-line pt-2">
+                    <dt className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-ink-400">
+                      {label}
+                    </dt>
+                    <dd className="mt-1 text-ink-700">{value ? String(value) : 'No especificado'}</dd>
+                  </div>
+                ))}
+              </dl>
+              <button
+                onClick={() => void copyCitation()}
+                className="mt-5 inline-flex h-9 items-center gap-2 border border-ink-900/40 px-3 text-[10px] font-bold uppercase tracking-[0.08em] text-ink-900 transition-colors hover:border-ink-900"
+              >
+                <Copy className="h-3.5 w-3.5" aria-hidden />
+                {copied ? 'Cita copiada' : 'Copiar cita'}
+              </button>
+              <p className="mt-2 border-l-2 border-gold pl-3 text-[11.5px] leading-relaxed text-ink-500">
+                {citation}
+              </p>
+            </div>
+
+            <div className="border border-line bg-surface p-6">
+              <p className="micro">Esquema público</p>
+              <h2 className="mt-1 text-[16px] font-bold text-ink-900">Campos públicos</h2>
+              <div className="mt-4">
+                <Table>
+                  <thead>
+                    <tr className="text-[9.5px] uppercase tracking-[0.12em] text-ink-500">
+                      <th className="px-3 py-2.5 font-bold">Campo</th>
+                      <th className="px-3 py-2.5 font-bold">Tipo</th>
+                      <th className="px-3 py-2.5 font-bold">Nombre técnico</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line-soft">
+                    {fields.map((field) => (
+                      <tr key={field.name} className="hover:bg-ink-50">
+                        <td className="px-3 py-2.5 text-ink-800">{field.label}</td>
+                        <td className="px-3 py-2.5 text-ink-500">
+                          {TYPE_LABELS[field.type] ?? field.type}
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-[11.5px] text-ink-500">
+                          {field.name}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              </div>
+            </div>
+          </section>
+
+          <aside className="space-y-5">
+            <div className="border border-line bg-surface p-5">
+              <p className="micro">Etiquetas</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {dataset.tags.length ? (
+                  dataset.tags.map((tag) => (
+                    <Link
+                      key={tag}
+                      to={`/catalogo?etiqueta=${encodeURIComponent(tag)}`}
+                      className="border border-line px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-ink-500 transition-colors hover:border-ink-900 hover:text-ink-900"
+                    >
+                      {tag}
+                    </Link>
+                  ))
+                ) : (
+                  <span className="text-[12px] text-ink-400">Sin etiquetas.</span>
+                )}
+              </div>
+            </div>
+
+            <div id="api" className="border border-line bg-surface p-5">
+              <p className="micro">API pública</p>
+              <code className="mt-2 block break-all border border-ink-900/20 bg-ink-900 p-3 text-[11px] leading-relaxed text-canvas/80">
+                <span className="font-bold text-sand">GET</span>{' '}
+                /api/v1/public/datasets/{dataset.id}
+              </code>
+              <Link
+                to="/desarrolladores"
+                className="mt-3 inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-ink-900 underline decoration-ink-900/30 underline-offset-4 hover:decoration-ink-900"
+              >
+                Documentación de API
+                <ExternalLink className="h-3 w-3" aria-hidden />
+              </Link>
+            </div>
+
+            <div className="border border-line bg-surface p-5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">
+                Privacidad
+              </p>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-ink-500">
+                Este dataset solo expone campos declarados públicos. Los campos restringidos no se
+                incluyen en la API, el mapa ni las descargas.
+              </p>
+              <Link
+                to="/legal"
+                className="mt-2 inline-block text-[10.5px] font-bold uppercase tracking-[0.08em] text-ink-900 underline decoration-ink-900/30 underline-offset-4 hover:decoration-ink-900"
+              >
+                Aviso de privacidad
+              </Link>
+            </div>
+          </aside>
+        </div>
       </div>
     </div>
   )

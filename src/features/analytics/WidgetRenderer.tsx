@@ -14,7 +14,15 @@ import {
 } from 'recharts'
 import type { Widget, WidgetResult } from './api'
 
-const COLORS = ['#1f8a70', '#3b7ea1', '#d97706', '#7c3aed', '#dc2626', '#0f766e', '#64748b']
+const COLORS = ['#2A292B', '#A9803A', '#1F6F5C', '#4B6688', '#9A4B2F', '#7A7975', '#CDB84F']
+
+const AXIS = { fontSize: 10.5, fill: '#6C6B6E' }
+const TOOLTIP = {
+  border: '1px solid #D2D1CE',
+  borderRadius: 0,
+  fontSize: 12,
+  boxShadow: 'none',
+}
 
 export function WidgetRenderer({
   widget,
@@ -39,7 +47,7 @@ export function WidgetRenderer({
   if (result.type === 'kpi') {
     return (
       <div>
-        <p className="text-3xl font-bold text-navy-900">
+        <p className="font-display text-3xl font-bold text-ink-900">
           {result.value === null || result.value === undefined
             ? '—'
             : new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 }).format(
@@ -112,14 +120,14 @@ export function WidgetRenderer({
                 <Cell key={String(entry.label)} fill={COLORS[index % COLORS.length]} />
               ))}
             </Pie>
-            <Tooltip />
+            <Tooltip contentStyle={TOOLTIP} />
           </PieChart>
         </ResponsiveContainer>
-        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy-600">
+        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-600">
           {data.slice(0, 8).map((entry, index) => (
-            <li key={String(entry.label)} className="flex items-center gap-1">
+            <li key={String(entry.label)} className="flex items-center gap-1.5">
               <span
-                className="inline-block h-2 w-2 rounded-full"
+                className="inline-block h-2 w-2"
                 style={{ backgroundColor: COLORS[index % COLORS.length] }}
               />
               {String(entry.label)}
@@ -135,10 +143,10 @@ export function WidgetRenderer({
       <div style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} aria-label={`Serie de ${title}`}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-            <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-            <YAxis tick={{ fontSize: 11 }} />
-            <Tooltip />
+            <CartesianGrid strokeDasharray="3 3" stroke="#E3E2DF" />
+            <XAxis dataKey="label" tick={AXIS} stroke="#D2D1CE" />
+            <YAxis tick={AXIS} stroke="#D2D1CE" />
+            <Tooltip contentStyle={TOOLTIP} />
             <Line
               type="monotone"
               dataKey="value"
@@ -156,11 +164,11 @@ export function WidgetRenderer({
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} aria-label={`Barras de ${title}`}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-          <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-          <YAxis tick={{ fontSize: 11 }} />
-          <Tooltip />
-          <Bar dataKey="value" fill={COLORS[0]} radius={[4, 4, 0, 0]} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#E3E2DF" />
+          <XAxis dataKey="label" tick={AXIS} stroke="#D2D1CE" />
+          <YAxis tick={AXIS} stroke="#D2D1CE" />
+          <Tooltip contentStyle={TOOLTIP} />
+          <Bar dataKey="value" fill={COLORS[0]} radius={0} />
         </BarChart>
       </ResponsiveContainer>
     </div>

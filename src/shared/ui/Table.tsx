@@ -3,8 +3,11 @@ import { cn } from './cn'
 
 export function Table({ className, children, ...props }: TableHTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-navy-100">
-      <table className={cn('min-w-full divide-y divide-navy-100 text-left text-sm', className)} {...props}>
+    <div className="overflow-x-auto border border-line border-t-2 border-t-ink-900 bg-surface">
+      <table
+        className={cn('min-w-full divide-y divide-line-soft text-left text-[13px]', className)}
+        {...props}
+      >
         {children}
       </table>
     </div>

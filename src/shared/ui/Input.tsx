@@ -15,7 +15,10 @@ export function Input({ className, label, hint, error, id, ...props }: Props) {
   return (
     <div className="flex flex-col gap-1.5">
       {label ? (
-        <label htmlFor={inputId} className="text-sm font-medium text-navy-700">
+        <label
+          htmlFor={inputId}
+          className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-500"
+        >
           {label}
         </label>
       ) : null}
@@ -24,19 +27,19 @@ export function Input({ className, label, hint, error, id, ...props }: Props) {
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
-          'h-10 rounded-md border border-navy-200 bg-white px-3 text-sm text-navy-900 placeholder:text-navy-300',
-          'focus:border-accent-500 focus:ring-2 focus:ring-accent-100',
-          error && 'border-red-400 focus:border-red-500 focus:ring-red-100',
+          'h-10 w-full border border-line bg-surface px-3 text-[13px] text-ink-900 placeholder:text-ink-300',
+          'focus:border-ink-900 focus:outline-none',
+          error && 'border-danger focus:border-danger',
           className,
         )}
         {...props}
       />
       {error ? (
-        <p id={`${inputId}-error`} className="text-xs text-red-600">
+        <p id={`${inputId}-error`} className="text-[11px] text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${inputId}-hint`} className="text-xs text-navy-400">
+        <p id={`${inputId}-hint`} className="text-[11px] text-ink-400">
           {hint}
         </p>
       ) : null}

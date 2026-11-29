@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Building2, Palette, Save } from 'lucide-react'
+import { Building2, ImageIcon, Save } from 'lucide-react'
 import { useAuth } from '@/features/auth/auth-context'
 import { useTenantSettings, useTenantUsage, useUpdateTenantSettings } from './api'
 import { Button } from '@/shared/ui/Button'
 import { useToast } from '@/shared/ui/toast-context'
 
 const FIELD =
-  'h-10 w-full rounded-md border border-navy-200 px-3 text-sm text-navy-900 focus:border-accent-500 focus:ring-2 focus:ring-accent-100'
+  'h-10 w-full border border-line bg-surface px-3 text-[13px] text-ink-900 placeholder:text-ink-300 focus:border-ink-900 focus:outline-none'
 
 export function TenantSettingsPage() {
   const auth = useAuth()
@@ -26,8 +26,10 @@ export function TenantSettingsPage() {
   const [brandName, setBrandName] = useState('')
   const [logo, setLogo] = useState('')
   const [favicon, setFavicon] = useState('')
-  const [primary, setPrimary] = useState('#0b1f3a')
-  const [accent, setAccent] = useState('#1f8a70')
+  // La identidad visual la define NEXO. Los colores del tenant se conservan
+  // solo para no romper el contrato del backend y se reenvían sin cambios.
+  const [primary, setPrimary] = useState('#2a292b')
+  const [accent, setAccent] = useState('#d7c465')
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -86,11 +88,12 @@ export function TenantSettingsPage() {
         <div>
           <p className="text-xs uppercase tracking-widest text-navy-400">Ajustes</p>
           <h2 className="flex items-center gap-2 text-2xl font-bold text-navy-900">
-            <Building2 className="h-5 w-5 text-plaza-600" aria-hidden />
-            Organización y branding
+            <Building2 className="h-5 w-5 text-gold" aria-hidden />
+            Organización y logo
           </h2>
           <p className="mt-1 text-sm text-navy-500">
-            Identidad del tenant, dominio, textos legales y apariencia del portal.
+            Datos del tenant, dominio, textos legales y logo del portal. La identidad visual la
+            define NEXO.
           </p>
         </div>
         {canManage ? (
@@ -134,17 +137,17 @@ export function TenantSettingsPage() {
 
           <section className="rounded-xl bg-white p-5 shadow-card">
             <h3 className="flex items-center gap-2 text-base font-bold text-navy-900">
-              <Palette className="h-4 w-4 text-plaza-600" aria-hidden />
-              Branding
+              <ImageIcon className="h-4 w-4 text-gold" aria-hidden />
+              Logo del portal
             </h3>
+            <p className="mt-1 text-[12px] text-navy-500">
+              NEXO mantiene la paleta y la tipografía. El tenant solo aporta su nombre público,
+              logo y favicon.
+            </p>
             <div className="mt-3 grid gap-3 md:grid-cols-2">
               <label className="text-sm text-navy-700">Nombre público<input className={FIELD} value={brandName} readOnly={!canManage} onChange={(e) => setBrandName(e.target.value)} /></label>
               <label className="text-sm text-navy-700">Logo URL<input className={FIELD} value={logo} readOnly={!canManage} onChange={(e) => setLogo(e.target.value)} placeholder="https://…" /></label>
               <label className="text-sm text-navy-700">Favicon URL<input className={FIELD} value={favicon} readOnly={!canManage} onChange={(e) => setFavicon(e.target.value)} placeholder="https://…" /></label>
-              <div className="grid grid-cols-2 gap-3">
-                <label className="text-sm text-navy-700">Primario<input type="color" className="mt-1 h-10 w-full rounded border border-navy-200" value={primary} disabled={!canManage} onChange={(e) => setPrimary(e.target.value)} /></label>
-                <label className="text-sm text-navy-700">Acento<input type="color" className="mt-1 h-10 w-full rounded border border-navy-200" value={accent} disabled={!canManage} onChange={(e) => setAccent(e.target.value)} /></label>
-              </div>
             </div>
           </section>
 
@@ -158,13 +161,13 @@ export function TenantSettingsPage() {
         <aside className="h-fit rounded-xl bg-white p-5 shadow-card">
           <p className="text-xs uppercase tracking-widest text-navy-400">Vista previa</p>
           <div className="mt-3 overflow-hidden rounded-lg border border-navy-100">
-            <div className="p-5 text-white" style={{ backgroundColor: primary }}>
+            <div className="bg-ink-900 p-5 text-canvas">
               <div className="flex items-center gap-2">
-                {logo ? <img src={logo} alt="" className="h-8 w-8 rounded object-contain" /> : <span className="grid h-8 w-8 place-items-center rounded bg-white/20 text-xs font-bold">{brandName.slice(0, 2).toUpperCase()}</span>}
-                <div><p className="text-sm font-bold">{brandName || name}</p><p className="text-[10px] opacity-80">Datos abiertos</p></div>
+                {logo ? <img src={logo} alt="" className="h-8 w-8 rounded object-contain" /> : <span className="grid h-8 w-8 place-items-center bg-sand text-xs font-bold text-ink-900">{brandName.slice(0, 2).toUpperCase()}</span>}
+                <div><p className="text-sm font-bold">NEXO</p><p className="text-[10px] uppercase tracking-[0.12em] text-canvas/60">{brandName || name}</p></div>
               </div>
-              <p className="mt-6 text-xl font-bold">Datos para decidir mejor.</p>
-              <div className="mt-3 h-8 w-28 rounded" style={{ backgroundColor: accent }} />
+              <p className="mt-6 font-display text-xl font-bold">Datos para decidir mejor.</p>
+              <div className="mt-3 h-1 w-16 bg-sand" />
             </div>
             <div className="p-4 text-xs text-navy-500">
               <p className="font-semibold text-navy-800">{name}</p>

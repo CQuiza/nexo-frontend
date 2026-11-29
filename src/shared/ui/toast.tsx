@@ -3,9 +3,9 @@ import { cn } from './cn'
 import { ToastContext, type ToastItem, type ToastVariant } from './toast-context'
 
 const styles: Record<ToastVariant, string> = {
-  success: 'border-plaza-200 bg-plaza-50 text-plaza-900',
-  error: 'border-red-200 bg-red-50 text-red-900',
-  info: 'border-accent-200 bg-accent-50 text-accent-900',
+  success: 'border-success/40 bg-surface text-success',
+  error: 'border-danger/40 bg-surface text-danger',
+  info: 'border-info/40 bg-surface text-info',
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -32,7 +32,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={cn('pointer-events-auto rounded-lg border p-4 shadow-card', styles[toast.variant])}
+            className={cn('pointer-events-auto border border-l-4 p-4', styles[toast.variant])}
             role="status"
           >
             <p className="text-sm font-semibold">{toast.title}</p>
