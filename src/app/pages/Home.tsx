@@ -1,15 +1,5 @@
 import { useRef } from 'react'
-import {
-  ArrowRight,
-  BarChart3,
-  BookOpen,
-  Database,
-  GitPullRequest,
-  MapPinned,
-  Plus,
-  ScrollText,
-  ShieldCheck,
-} from 'lucide-react'
+import { ArrowRight, Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import nexoTerritorio from '@/assets/nexo-territorio.jpg'
 import { usePublicPortal } from '@/features/public/api'
@@ -67,124 +57,84 @@ const pasos = [
   },
 ]
 
-const funciones = [
+const salidas = [
+  { title: 'Catálogo', to: '/catalogo' },
+  { title: 'Visor', to: '/mapa' },
+  { title: 'Tableros', to: '/tableros' },
+  { title: 'API', to: '/desarrolladores' },
+]
+
+const roles = [
   {
-    icon: Database,
-    title: 'Catálogo versionado',
-    detail: 'Datasets con esquema, licencia, cobertura y campos declarados públicos.',
-    to: '/catalogo',
-    action: 'Ver catálogo',
+    key: 'org_admin',
+    name: 'Administrador de organización',
+    description: 'Control total del tenant, sus roles y sus datos.',
+    capabilities: [
+      'Configuración, dominio y branding',
+      'Roles, miembros y API keys',
+      'Todo el ciclo de datos y la auditoría',
+    ],
+    limit: 'Sin límites dentro del tenant.',
+    scope: 'toda la organización',
   },
   {
-    icon: MapPinned,
-    title: 'Visor territorial',
-    detail: 'Capas vectoriales desde PostGIS sobre la versión publicada, no sobre copias locales.',
-    to: '/mapa',
-    action: 'Abrir visor',
+    key: 'reviewer',
+    name: 'Revisor',
+    description: 'Revisa y aprueba cambios, sin editar el contenido.',
+    capabilities: [
+      'Revisa y aprueba changesets',
+      'Aprueba datasets y publica tableros',
+      'Consulta auditoría y exporta',
+    ],
+    limit: 'No crea ni edita datasets o registros.',
+    scope: 'organización o dependencia',
   },
   {
-    icon: BarChart3,
-    title: 'Tableros e indicadores',
-    detail: 'Widgets calculados sobre campos públicos, exportables a CSV y PDF.',
-    to: '/tableros',
-    action: 'Ver tableros',
+    key: 'editor',
+    name: 'Editor',
+    description: 'Crea y modifica datos dentro de su ámbito.',
+    capabilities: [
+      'Crea y edita datasets y registros',
+      'Envía changesets a revisión',
+      'Crea y edita tableros',
+    ],
+    limit: 'No aprueba ni publica.',
+    scope: 'dependencia',
   },
   {
-    icon: BookOpen,
-    title: 'API pública',
-    detail: 'Catálogo, registros y metadatos con llaves, scopes y cuotas por consumidor.',
-    to: '/desarrolladores',
-    action: 'Leer la API',
-  },
-  {
-    icon: GitPullRequest,
-    title: 'Gobernanza de cambios',
-    detail: 'Propuesta, revisión y publicación con rebase y rollback sobre versiones anteriores.',
-  },
-  {
-    icon: ScrollText,
-    title: 'Auditoría',
-    detail: 'Actor, acción, entidad y fecha en cada propuesta, aprobación y publicación.',
+    key: 'viewer',
+    name: 'Consulta',
+    description: 'Lectura de datasets y registros publicados.',
+    capabilities: [
+      'Lee datasets y registros publicados',
+      'Consulta el visor y los tableros',
+      'Exporta CSV y PDF',
+    ],
+    limit: 'Sin escritura ni aprobación.',
+    scope: 'toda la organización',
   },
 ]
 
 const beneficios = [
-  {
-    title: 'Una versión, cuatro salidas',
-    detail: 'Portal, visor, tableros y API leen exactamente lo mismo que fue aprobado.',
-  },
-  {
-    title: 'Trazabilidad completa',
-    detail: 'Se sabe quién propuso, quién revisó y qué cambió en cada campo.',
-  },
-  {
-    title: 'Publicación controlada',
-    detail: 'Nada llega al público sin revisión; revertir publica una versión nueva.',
-  },
   {
     title: 'Reutilización real',
     detail: 'Las áreas consumen datos ajenos en lugar de reconstruir la misma capa.',
   },
   {
     title: 'Acceso por rol',
-    detail: 'Cada consumidor ve solo los campos públicos que le corresponden.',
+    detail: 'Cada persona ve y hace lo que le corresponde, con roles de sistema o propios.',
   },
   {
     title: 'Metadatos y licencia',
     detail: 'Cada ficha incluye cobertura, periodicidad, contacto y licencia de uso.',
   },
-]
-
-const perfiles = [
   {
-    title: 'Dependencias',
-    detail: 'Publican y consumen información sin duplicar archivos ni perder el control de sus datos.',
-  },
-  {
-    title: 'Equipos de datos',
-    detail: 'Trabajan sobre un esquema común, con validación y versiones reproducibles.',
-  },
-  {
-    title: 'Ciudadanía y desarrolladores',
-    detail: 'Consulta abierta, descargas con licencia y una API estable para integrar.',
-  },
-]
-
-const principios = [
-  {
-    title: 'Catálogo común',
-    detail: 'Cada dataset declara dependencia responsable, esquema y campos públicos.',
-  },
-  {
-    title: 'Gobernanza',
-    detail: 'Autor y revisor separados. Ningún rol se autoaprueba.',
-  },
-  {
-    title: 'Publicación consistente',
-    detail: 'Portal, visor, tableros y API leen la misma versión aprobada.',
-  },
-  {
-    title: 'Auditoría',
-    detail: 'Actor, acción, entidad y fecha quedan registrados en cada paso.',
+    title: 'Continuidad y rollback',
+    detail: 'Revertir publica una versión nueva; la anterior no se reescribe.',
   },
 ]
 
 const faqs = [
-  {
-    question: '¿Qué es NEXO?',
-    answer:
-      'Una plataforma para integrar datos de varias dependencias, revisar cada cambio y publicar una sola versión aprobada en el portal, el visor, los tableros y la API.',
-  },
-  {
-    question: '¿Quién puede publicar información?',
-    answer:
-      'Las dependencias con permisos de publicación. La ciudadanía consulta y descarga libremente; los consumidores técnicos usan una llave de API con scopes y cuota.',
-  },
-  {
-    question: '¿Cómo se evita publicar un cambio sin revisión?',
-    answer:
-      'Cada modificación es un changeset con autor y revisor separados. Ningún rol, incluido el administrador de la organización, puede aprobar su propia propuesta.',
-  },
   {
     question: '¿Qué pasa con los campos restringidos?',
     answer:
@@ -205,28 +155,10 @@ const faqs = [
     answer:
       'El changeset se calcula contra la versión publicada. Si la base cambió durante la revisión, se rebasa o se rechaza; un rollback publica una versión nueva sin reescribir la anterior.',
   },
-]
-
-const garantias = [
   {
-    label: 'Versión',
-    title: 'Una sola publicación',
-    detail: 'Portal, visor, tableros y API leen la misma versión aprobada.',
-  },
-  {
-    label: 'Revisión',
-    title: 'Autor y revisor separados',
-    detail: 'Quien propone no firma. Ningún cambio se autoaprueba.',
-  },
-  {
-    label: 'Trazabilidad',
-    title: 'Cada campo auditado',
-    detail: 'Actor, acción, entidad y fecha quedan registrados.',
-  },
-  {
-    label: 'Acceso',
-    title: 'Consulta abierta y API',
-    detail: 'Catálogo público y llaves con scopes para consumidores.',
+    question: '¿Puedo agregar roles personalizados?',
+    answer:
+      'Sí. Cada tenant puede crear los roles que necesite, definir su matriz de permisos y asignarlos por dependencia, además de los cuatro roles de sistema.',
   },
 ]
 
@@ -359,46 +291,62 @@ export function Home() {
               </figcaption>
             </figure>
           </div>
+        </div>
+      </section>
 
-          <div className="mt-10 grid gap-px border border-ink-900/20 bg-ink-900/10 sm:grid-cols-2 lg:grid-cols-4">
-            {garantias.map((garantia) => (
-              <div key={garantia.label} className="bg-canvas p-4">
-                <p className="micro">{garantia.label}</p>
-                <p className="mt-2 text-[14px] font-bold text-ink-900">{garantia.title}</p>
-                <p className="mt-1 text-[11.5px] leading-relaxed text-ink-500">
-                  {garantia.detail}
-                </p>
-              </div>
-            ))}
+      {/* Problema */}
+      <section id="problema" className="border-b border-ink-900/25">
+        <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+            <div data-reveal>
+              <p className="micro">El punto de partida</p>
+              <h2 className="mt-2 max-w-[18ch] font-display text-[clamp(28px,3.4vw,44px)] font-bold leading-[1.06] tracking-[-0.02em] text-ink-900">
+                Cuando cada área publica por su cuenta, el territorio no coincide.
+              </h2>
+              <p className="measure mt-4 text-[14.5px] leading-relaxed text-ink-600">
+                La información existe, pero llega tarde, duplicada y sin una versión que todos
+                reconozcan como vigente. NEXO resuelve esa raíz, no solo la presentación.
+              </p>
+            </div>
+
+            <div data-reveal data-delay={100} className="border-t border-ink-900/30">
+              {problemas.map((problema, index) => (
+                <div
+                  key={problema.title}
+                  className="grid grid-cols-[36px_minmax(0,1fr)] gap-4 border-b border-ink-900/15 py-4"
+                >
+                  <span className="font-display text-lg font-bold leading-none text-gold">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <div>
+                    <h3 className="text-[13.5px] font-bold text-ink-900">{problema.title}</h3>
+                    <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">
+                      {problema.detail}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Catálogo de la organización */}
+      {/* Catálogo / Qué es NEXO */}
       <section id="catalogo" className="border-b border-ink-900/25 bg-surface">
         <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-14">
             <div data-reveal>
-              <p className="micro">Catálogo de la organización</p>
+              <p className="micro">Qué es NEXO</p>
               <h2 className="mt-2 font-display text-[clamp(28px,3.4vw,44px)] font-bold leading-[1.06] tracking-[-0.02em] text-ink-900">
                 Todo lo que se publica pasa por el mismo nodo.
               </h2>
               <p className="measure mt-4 text-[14px] leading-relaxed text-ink-600">
-                Las dependencias entran con sus archivos y conectores; la revisión ocurre una sola
-                vez; y lo aprobado sale igual al catálogo, al visor, a los tableros y a la API.
+                No es un repositorio más ni un visor aislado. Es la capa común donde las
+                dependencias proponen, revisan y publican; y donde el público consume lo aprobado.
               </p>
-              <ul className="mt-6 space-y-3 border-t border-ink-900/25 pt-4">
-                {[
-                  'Una dependencia responsable por dataset.',
-                  'Campos públicos y restringidos declarados en el esquema.',
-                  'Una versión aprobada para todas las salidas.',
-                ].map((item) => (
-                  <li key={item} className="flex gap-3 text-[13px] leading-relaxed text-ink-700">
-                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 bg-gold" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
+              <p className="measure mt-3 text-[13px] leading-relaxed text-ink-500">
+                El catálogo es la fuente. El visor, los tableros y la API son sus salidas.
+              </p>
               <Link
                 to="/catalogo"
                 className="mt-6 inline-flex h-10 items-center gap-2 border border-ink-900 bg-ink-900 px-4 text-[10.5px] font-bold uppercase tracking-[0.1em] text-canvas transition-colors hover:bg-ink-950"
@@ -450,18 +398,13 @@ export function Home() {
                     Sale
                   </p>
                   <ul className="mt-2 border-t border-ink-900/20">
-                    {[
-                      { label: 'Catálogo', to: '/catalogo' },
-                      { label: 'Visor', to: '/mapa' },
-                      { label: 'Tableros', to: '/tableros' },
-                      { label: 'API', to: '/desarrolladores' },
-                    ].map((item) => (
-                      <li key={item.label} className="border-b border-ink-900/15 py-1.5">
+                    {salidas.map((salida) => (
+                      <li key={salida.title} className="border-b border-ink-900/15 py-1.5">
                         <Link
-                          to={item.to}
+                          to={salida.to}
                           className="block text-[12px] font-semibold leading-snug hover:underline"
                         >
-                          {item.label}
+                          {salida.title}
                         </Link>
                       </li>
                     ))}
@@ -470,113 +413,9 @@ export function Home() {
               </div>
 
               <figcaption className="mt-3 border-t border-ink-900/25 pt-3 text-[10.5px] leading-relaxed text-ink-900/70">
-                Una versión aprobada se sirve igual al portal, al visor, a los tableros y a la API.
+                Las dependencias no publican por su cuenta: publican a través del nodo.
               </figcaption>
             </figure>
-          </div>
-        </div>
-      </section>
-
-      {/* Problema */}
-      <section id="problema" className="border-b border-ink-900/25">
-        <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
-            <div data-reveal>
-              <p className="micro">El punto de partida</p>
-              <h2 className="mt-2 max-w-[18ch] font-display text-[clamp(28px,3.4vw,44px)] font-bold leading-[1.06] tracking-[-0.02em] text-ink-900">
-                Cuando cada área publica por su cuenta, el territorio no coincide.
-              </h2>
-              <p className="measure mt-4 text-[14.5px] leading-relaxed text-ink-600">
-                La información existe, pero llega tarde, duplicada y sin una versión que todos
-                reconozcan como vigente. NEXO resuelve esa raíz, no solo la presentación.
-              </p>
-            </div>
-
-            <div data-reveal data-delay={100} className="border-t border-ink-900/30">
-              {problemas.map((problema, index) => (
-                <div
-                  key={problema.title}
-                  className="grid grid-cols-[36px_minmax(0,1fr)] gap-4 border-b border-ink-900/15 py-4"
-                >
-                  <span className="font-display text-lg font-bold leading-none text-gold">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <div>
-                    <h3 className="text-[13.5px] font-bold text-ink-900">{problema.title}</h3>
-                    <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">
-                      {problema.detail}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Qué es NEXO */}
-      <section id="plataforma" className="border-b border-ink-900/25 bg-sand">
-        <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
-          <div data-reveal>
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-900/60">
-              Qué es NEXO
-            </p>
-            <h2 className="mt-2 max-w-[22ch] font-display text-[clamp(32px,4.4vw,56px)] font-bold leading-[1.02] tracking-[-0.03em] text-ink-900">
-              Un solo nodo para integrar, gobernar y publicar.
-            </h2>
-            <p className="measure mt-4 text-[14.5px] leading-relaxed text-ink-800">
-              No es un repositorio más ni un visor aislado. Es la capa común donde las dependencias
-              proponen, revisan y publican; y donde el público consume la misma versión aprobada.
-            </p>
-          </div>
-
-          <div
-            data-reveal
-            data-delay={100}
-            className="mt-9 grid gap-px border border-ink-900/20 bg-ink-900/15 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            {principios.map((principio, index) => (
-              <article key={principio.title} className="bg-sand p-5">
-                <span className="font-display text-[22px] font-bold leading-none text-ink-900/35">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <h3 className="mt-3 text-[13.5px] font-bold text-ink-900">{principio.title}</h3>
-                <p className="mt-1.5 text-[12px] leading-relaxed text-ink-800/75">
-                  {principio.detail}
-                </p>
-              </article>
-            ))}
-          </div>
-
-          <div
-            data-reveal
-            data-delay={160}
-            className="mt-8 grid gap-5 border-t border-ink-900/25 pt-5 sm:grid-cols-3"
-          >
-            {perfiles.map((perfil) => (
-              <div key={perfil.title}>
-                <p className="text-[13px] font-bold text-ink-900">{perfil.title}</p>
-                <p className="mt-1 text-[11.5px] leading-relaxed text-ink-800/70">
-                  {perfil.detail}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-6 flex flex-wrap gap-2">
-            <Link
-              to="/catalogo"
-              className="inline-flex h-10 items-center gap-2 border border-ink-900 bg-ink-900 px-4 text-[10.5px] font-bold uppercase tracking-[0.1em] text-canvas transition-colors hover:bg-ink-950"
-            >
-              Ver catálogo
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-            </Link>
-            <Link
-              to="/desarrolladores"
-              className="inline-flex h-10 items-center gap-2 border border-ink-900/40 px-4 text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-900 transition-colors hover:border-ink-900"
-            >
-              Documentación API
-            </Link>
           </div>
         </div>
       </section>
@@ -639,52 +478,64 @@ export function Home() {
         </div>
       </section>
 
-      {/* Funciones clave */}
-      <section id="funciones" className="border-b border-ink-900/25 bg-ink-50">
+      {/* Roles */}
+      <section id="roles" className="border-b border-ink-900/25 bg-ink-50">
         <div className="mx-auto max-w-shell px-5 py-14 sm:px-8 lg:py-20">
-          <div data-reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="micro">Capacidades</p>
-              <h2 className="mt-2 font-display text-[clamp(28px,3.4vw,44px)] font-bold leading-[1.06] tracking-[-0.02em] text-ink-900">
-                Funciones clave de la plataforma.
-              </h2>
-            </div>
-            <p className="max-w-[30ch] text-[12px] leading-relaxed text-ink-500">
-              Cada capacidad lee del mismo catálogo y respeta los campos declarados públicos.
+          <div data-reveal className="max-w-[720px]">
+            <p className="micro">Roles por defecto</p>
+            <h2 className="mt-2 font-display text-[clamp(28px,3.4vw,44px)] font-bold leading-[1.06] tracking-[-0.02em] text-ink-900">
+              Cada persona ve y hace lo que le corresponde.
+            </h2>
+            <p className="measure mt-4 text-[14px] leading-relaxed text-ink-600">
+              Cuatro roles de sistema se crean con cada organización. Editor y Revisor pueden
+              acotarse a una dependencia, y siempre puedes crear roles personalizados con su propia
+              matriz de permisos.
             </p>
           </div>
 
-          <div
-            data-reveal
-            data-delay={80}
-            className="mt-9 grid gap-px border border-ink-900/20 bg-ink-900/15 sm:grid-cols-2 lg:grid-cols-3"
-          >
-            {funciones.map(({ icon: Icon, title, detail, to, action }) => (
+          <div className="mt-9 grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
+            {roles.map((role, index) => (
               <article
-                key={title}
-                className="group flex flex-col bg-surface p-5 transition-colors duration-200 hover:bg-ink-50"
+                key={role.key}
+                data-reveal
+                data-delay={index * 70}
+                className="border-t-2 border-ink-900 pt-4"
               >
-                <span className="grid h-9 w-9 place-items-center border border-ink-900/25 text-ink-800 transition-colors duration-200 group-hover:border-gold group-hover:text-gold">
-                  <Icon className="h-4 w-4" aria-hidden />
-                </span>
-                <h3 className="mt-4 text-[14px] font-bold text-ink-900">{title}</h3>
-                <p className="mt-2 flex-1 text-[12.5px] leading-relaxed text-ink-500">{detail}</p>
-                {to ? (
-                  <Link
-                    to={to}
-                    className="mt-4 inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-900 underline decoration-ink-900/25 underline-offset-4 transition-colors hover:decoration-ink-900"
-                  >
-                    {action}
-                    <ArrowRight className="h-3 w-3" aria-hidden />
-                  </Link>
-                ) : (
-                  <span className="mt-4 text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-400">
-                    Incluido en la plataforma
-                  </span>
-                )}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="micro">{String(index + 1).padStart(2, '0')}</span>
+                  <code className="text-[10px] text-ink-400">{role.key}</code>
+                </div>
+                <h3 className="mt-3 font-display text-[20px] font-bold leading-tight text-ink-900">
+                  {role.name}
+                </h3>
+                <p className="mt-2 text-[12px] leading-relaxed text-ink-500">{role.description}</p>
+                <ul className="mt-4 space-y-2 border-t border-ink-900/15 pt-3">
+                  {role.capabilities.map((capability) => (
+                    <li
+                      key={capability}
+                      className="flex gap-2 text-[11.5px] leading-relaxed text-ink-700"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-sand-deep"
+                      />
+                      {capability}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-[10.5px] leading-relaxed text-ink-400">
+                  Límite: {role.limit}
+                </p>
+                <p className="mt-2 text-[9px] font-bold uppercase tracking-[0.12em] text-ink-400">
+                  Ámbito: {role.scope}
+                </p>
               </article>
             ))}
           </div>
+
+          <p className="mt-7 border-t border-ink-900/25 pt-4 text-[11.5px] leading-relaxed text-ink-500">
+            La matriz completa se administra en Ajustes → Roles, con alcance por dependencia.
+          </p>
         </div>
       </section>
 
@@ -701,28 +552,16 @@ export function Home() {
                 El resultado no es solo un portal más ordenado: es una organización que puede
                 sostener lo que publica.
               </p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                <Link
-                  to="/tableros"
-                  className="inline-flex h-10 items-center gap-2 border border-sand bg-sand px-4 text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-900 transition-colors hover:bg-sand-deep"
-                >
-                  Ver tableros
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                </Link>
-                <Link
-                  to="/mapa"
-                  className="inline-flex h-10 items-center gap-2 border border-ink-900/40 px-4 text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-900 transition-colors hover:border-ink-900"
-                >
-                  Abrir visor
-                </Link>
-              </div>
             </div>
 
             <dl data-reveal data-delay={100} className="grid gap-x-10 sm:grid-cols-2">
               {beneficios.map((beneficio) => (
                 <div key={beneficio.title} className="border-t border-ink-900/30 py-4">
                   <dt className="flex items-start gap-2 text-[13px] font-bold text-ink-900">
-                    <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" aria-hidden />
+                    <span
+                      aria-hidden="true"
+                      className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-sand-deep"
+                    />
                     {beneficio.title}
                   </dt>
                   <dd className="mt-1.5 pl-5 text-[12.5px] leading-relaxed text-ink-500">
@@ -745,8 +584,8 @@ export function Home() {
                 Lo que se pregunta antes de publicar.
               </h2>
               <p className="measure mt-4 text-[14px] leading-relaxed text-ink-600">
-                Gobernanza, privacidad y acceso a la API. Si tu duda no está aquí, el equipo de
-                datos puede responderla.
+                Privacidad, acceso y reutilización. Si tu duda no está aquí, el equipo de datos
+                puede responderla.
               </p>
               <a
                 href="#contacto"

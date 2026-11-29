@@ -57,10 +57,11 @@ describe('Home', () => {
     expect(screen.getByText('El punto de partida')).toBeInTheDocument()
     expect(screen.getByText('Qué es NEXO')).toBeInTheDocument()
     expect(screen.getByText('Workflow')).toBeInTheDocument()
-    expect(screen.getByText('Capacidades')).toBeInTheDocument()
+    expect(screen.getByText('Roles por defecto')).toBeInTheDocument()
     expect(screen.getByText('Beneficios')).toBeInTheDocument()
-    expect(screen.getByText('Una sola publicación')).toBeInTheDocument()
-    expect(screen.getByText('¿Qué es NEXO?')).toBeInTheDocument()
+    expect(screen.getByText('Administrador de organización')).toBeInTheDocument()
+    expect(screen.getByText('Editor')).toBeInTheDocument()
+    expect(screen.getByText('¿Puedo agregar roles personalizados?')).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { name: 'Conecta tu organización con su territorio.' }),
     ).toBeInTheDocument()
