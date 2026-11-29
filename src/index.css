@@ -148,11 +148,139 @@
   animation: nexo-rise 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
+.nexo-wordmark-visual {
+  display: inline-flex;
+  align-items: baseline;
+  position: relative;
+  letter-spacing: -0.045em;
+}
+
+.nexo-letter {
+  display: inline-block;
+}
+
+.nexo-xslot {
+  position: relative;
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.03em;
+  margin-right: 0.02em;
+  vertical-align: baseline;
+}
+
+.nexo-x,
+.nexo-i {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  line-height: 0.8;
+  transform: translateX(-50%);
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.nexo-x {
+  color: #d7c465;
+  opacity: 0;
+}
+
+.nexo-i-left {
+  transform: translateX(calc(-50% - 0.2em));
+}
+
+.nexo-i-right {
+  transform: translateX(calc(-50% + 0.2em));
+}
+
+.nexo-wordmark-visual.is-ready .nexo-i-left {
+  animation: nexo-i-left 1100ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.nexo-wordmark-visual.is-ready .nexo-i-right {
+  animation: nexo-i-right 1100ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.nexo-wordmark-visual.is-ready .nexo-x {
+  animation: nexo-x-in 1100ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+@keyframes nexo-i-left {
+  0%,
+  30% {
+    color: #363537;
+    opacity: 1;
+    transform: translateX(calc(-50% - 0.2em)) rotate(0deg);
+  }
+  72% {
+    color: #363537;
+    opacity: 1;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  84% {
+    color: #d7c465;
+    opacity: 1;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  94%,
+  100% {
+    color: #d7c465;
+    opacity: 0;
+    transform: translateX(-50%) rotate(45deg);
+  }
+}
+
+@keyframes nexo-i-right {
+  0%,
+  30% {
+    color: #363537;
+    opacity: 1;
+    transform: translateX(calc(-50% + 0.2em)) rotate(0deg);
+  }
+  72% {
+    color: #363537;
+    opacity: 1;
+    transform: translateX(-50%) rotate(-45deg);
+  }
+  84% {
+    color: #d7c465;
+    opacity: 1;
+    transform: translateX(-50%) rotate(-45deg);
+  }
+  94%,
+  100% {
+    color: #d7c465;
+    opacity: 0;
+    transform: translateX(-50%) rotate(-45deg);
+  }
+}
+
+@keyframes nexo-x-in {
+  0%,
+  84% {
+    opacity: 0;
+  }
+  96%,
+  100% {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-rise {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  .nexo-wordmark-visual .nexo-i {
+    animation: none !important;
+    opacity: 0;
+  }
+
+  .nexo-wordmark-visual .nexo-x {
+    animation: none !important;
+    opacity: 1;
   }
 }
 

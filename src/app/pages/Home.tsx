@@ -3,6 +3,7 @@ import { ArrowRight, Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import nexoTerritorio from '@/assets/nexo-territorio.jpg'
 import { usePublicPortal } from '@/features/public/api'
+import { NexoWordmark } from '@/features/public/NexoWordmark'
 import { useSeo } from '@/features/public/seo'
 import { BrandMark } from '@/shared/ui/BrandMark'
 import { useRevealOnScroll } from '@/shared/motion/useRevealOnScroll'
@@ -212,8 +213,9 @@ export function Home() {
               <h1
                 className="hero-rise mt-2 font-display text-[clamp(84px,11.5vw,150px)] font-bold leading-[0.8] tracking-[-0.045em] text-ink-900"
                 style={{ animationDelay: '90ms' }}
+                aria-label="NEXO"
               >
-                NEXO
+                <NexoWordmark />
               </h1>
               <div
                 aria-hidden="true"
