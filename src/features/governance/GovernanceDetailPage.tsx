@@ -31,18 +31,18 @@ import { useToast } from '@/shared/ui/toast-context'
 const STATUS_STYLES: Record<string, string> = {
   draft: 'bg-navy-100 text-navy-600',
   submitted: 'bg-amber-50 text-amber-700',
-  in_review: 'bg-accent-50 text-accent-800',
-  approved: 'bg-plaza-50 text-plaza-700',
+  in_review: 'bg-info/10 text-info',
+  approved: 'bg-success/10 text-success',
   applied: 'bg-plaza-100 text-plaza-800',
-  rejected: 'bg-red-50 text-red-700',
+  rejected: 'bg-danger/10 text-danger',
   stale: 'bg-orange-50 text-orange-700',
   cancelled: 'bg-navy-100 text-navy-400',
 }
 
 const CLASS_STYLES: Record<string, string> = {
-  added: 'bg-plaza-50 text-plaza-700',
+  added: 'bg-success/10 text-success',
   changed: 'bg-amber-50 text-amber-700',
-  removed: 'bg-red-50 text-red-700',
+  removed: 'bg-danger/10 text-danger',
   unchanged: 'bg-navy-100 text-navy-500',
 }
 
@@ -151,11 +151,11 @@ export function GovernanceDetailPage() {
 
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-widest text-navy-400">
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">
             {changeset.dataset_name} · {changeset.source}
           </p>
-          <h2 className="flex items-center gap-2 text-2xl font-bold text-navy-900">
-            <GitPullRequest className="h-5 w-5 text-plaza-600" aria-hidden />
+          <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-ink-900">
+            <GitPullRequest className="h-5 w-5 text-gold" aria-hidden />
             {changeset.title || 'Changeset'}
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-navy-500">{changeset.summary || 'Sin resumen.'}</p>
@@ -240,7 +240,7 @@ export function GovernanceDetailPage() {
         </div>
       </header>
 
-      {error ? <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">{error}</p> : null}
       {changeset.status === 'stale' ? (
         <p className="rounded-md bg-orange-50 p-3 text-sm text-orange-800">
           La versión base cambió. Usa «Rebase» para recalcular el changeset contra la versión

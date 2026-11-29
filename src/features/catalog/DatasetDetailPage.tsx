@@ -214,7 +214,7 @@ export function DatasetDetailPage() {
         <span
           className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
             version.status === 'published'
-              ? 'bg-plaza-50 text-plaza-700'
+              ? 'bg-success/10 text-success'
               : version.status === 'draft'
                 ? 'bg-amber-50 text-amber-700'
                 : 'bg-navy-100 text-navy-500'
@@ -274,17 +274,17 @@ export function DatasetDetailPage() {
             <Database className="h-5 w-5" aria-hidden />
           </span>
           <div>
-            <p className="text-xs uppercase tracking-widest text-navy-400">{dataset.slug}</p>
-            <h2 className="text-2xl font-bold text-navy-900">{dataset.name}</h2>
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">{dataset.slug}</p>
+            <h2 className="font-display text-2xl font-bold text-ink-900">{dataset.name}</h2>
             <p className="mt-1 max-w-2xl text-sm text-navy-500">
               {dataset.description || 'Sin descripción.'}
             </p>
             <div className="mt-2 flex flex-wrap gap-1">
-              <span className="rounded-full bg-accent-50 px-2 py-0.5 text-[11px] font-semibold text-accent-800">
+              <span className="rounded-full bg-info/10 px-2 py-0.5 text-[11px] font-semibold text-info">
                 {visibilityLabels[dataset.visibility] ?? dataset.visibility}
               </span>
               {published ? (
-                <span className="rounded-full bg-plaza-50 px-2 py-0.5 text-[11px] font-semibold text-plaza-700">
+                <span className="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">
                   v{published.version_number} publicada
                 </span>
               ) : (
@@ -441,7 +441,7 @@ export function DatasetDetailPage() {
       ) : null}
 
       {actionError ? (
-        <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{actionError}</p>
+        <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">{actionError}</p>
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-3">

@@ -36,8 +36,8 @@ export function PlatformAuditPage() {
   return (
     <div className="space-y-5">
       <header>
-        <p className="text-xs uppercase tracking-widest text-navy-300">Consola de plataforma</p>
-        <h2 className="flex items-center gap-2 text-2xl font-bold">
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-300">Consola de plataforma</p>
+        <h2 className="flex items-center gap-2 font-display text-2xl font-bold">
           <ScrollText className="h-5 w-5" aria-hidden />
           Auditoría global
         </h2>

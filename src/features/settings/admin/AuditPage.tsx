@@ -28,9 +28,9 @@ export function AuditPage() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-widest text-navy-400">Ajustes</p>
-          <h2 className="flex items-center gap-2 text-2xl font-bold text-navy-900">
-            <ScrollText className="h-5 w-5 text-plaza-600" aria-hidden />
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">Ajustes</p>
+          <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-ink-900">
+            <ScrollText className="h-5 w-5 text-gold" aria-hidden />
             Auditoría
           </h2>
           <p className="mt-1 text-sm text-navy-500">Evidencia de acciones críticas y cambios de datos.</p>
@@ -49,7 +49,7 @@ export function AuditPage() {
       </form>
 
       {events.isLoading ? <p className="text-sm text-navy-500">Cargando eventos…</p> : null}
-      {events.isError ? <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">No se pudo cargar la auditoría.</p> : null}
+      {events.isError ? <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">No se pudo cargar la auditoría.</p> : null}
 
       <section className="overflow-hidden rounded-xl bg-white shadow-card">
         <table className="w-full text-left text-sm">

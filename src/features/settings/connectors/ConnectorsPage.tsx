@@ -136,7 +136,7 @@ const runStatus = (run: ConnectorRun | null | undefined) => {
   if (!run) return <span className="text-xs text-navy-400">Sin ejecuciones</span>
   if (run.status === 'success') {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-semibold text-plaza-700">
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink-900">
         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> éxito
       </span>
     )
@@ -214,7 +214,7 @@ export function ConnectorsPage() {
         render: (connector) => (
           <span
             className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-              connector.enabled ? 'bg-plaza-50 text-plaza-700' : 'bg-navy-100 text-navy-500'
+              connector.enabled ? 'bg-success/10 text-success' : 'bg-navy-100 text-navy-500'
             }`}
           >
             {connector.enabled ? 'activo' : 'deshabilitado'}
@@ -398,8 +398,8 @@ export function ConnectorsPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-widest text-navy-400">Ajustes</p>
-          <h2 className="text-2xl font-bold text-navy-900">Conectores remotos</h2>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">Ajustes</p>
+          <h2 className="font-display text-2xl font-bold text-ink-900">Conectores remotos</h2>
           <p className="mt-1 text-sm text-navy-500">
             Sincroniza datasets desde archivos, portales o APIs. Las credenciales se cifran y nunca
             se devuelven.
@@ -422,7 +422,7 @@ export function ConnectorsPage() {
 
       {connectors.isLoading ? <p className="text-sm text-navy-500">Cargando conectores…</p> : null}
       {connectors.error ? (
-        <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+        <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">
           {connectors.error instanceof Error ? connectors.error.message : 'Error.'}
         </p>
       ) : null}
@@ -811,7 +811,7 @@ export function ConnectorsPage() {
             </div>
 
             {error ? (
-              <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p>
+              <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">{error}</p>
             ) : null}
 
             {testResult ? (

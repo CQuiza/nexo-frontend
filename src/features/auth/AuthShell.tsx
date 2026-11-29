@@ -1,20 +1,48 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import nexoTerritorio from '@/assets/nexo-territorio.jpg'
+import { brandDocumentTitle, publicTabBrand } from '@/features/public/brand'
+import { useDocumentTitle } from '@/shared/seo/useDocumentTitle'
+import { BrandMark } from '@/shared/ui/BrandMark'
 
 export function AuthShell({ children }: { children: ReactNode }) {
+  useDocumentTitle(brandDocumentTitle('Acceso', publicTabBrand()))
+
   return (
-    <main className="relative grid min-h-screen place-items-center overflow-hidden bg-navy-900 p-4">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(31,138,112,0.3),transparent_45%),radial-gradient(circle_at_80%_0%,rgba(47,111,237,0.22),transparent_40%)]" />
+    <main className="theme-canvas relative grid min-h-screen place-items-center overflow-hidden bg-ink-950 px-4 py-10">
+      <img
+        src={nexoTerritorio}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 h-full w-full object-cover grayscale contrast-[1.05]"
+      />
+      <div aria-hidden="true" className="absolute inset-0 bg-ink-950/75" />
+      <div aria-hidden="true" className="absolute inset-0 bg-sand/15 mix-blend-overlay" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/50 to-ink-950/20"
+      />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-sand" />
+
       <div className="relative w-full max-w-md">
+        <Link
+          to="/"
+          className="mb-4 inline-flex items-center gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sand"
+          aria-label="NEXO, volver al portal"
+        >
+          <span className="grid h-8 w-8 place-items-center bg-canvas text-ink-900">
+            <BrandMark size={16} />
+          </span>
+          <span className="font-display text-sm font-bold tracking-[0.12em] text-canvas">
+            NEXO
+          </span>
+        </Link>
+
         {children}
-        <div className="mt-4 flex justify-center gap-4 text-xs text-navy-300">
-          <Link to="/" className="hover:text-white">
-            Volver al portal
-          </Link>
-          <Link to="/login" className="hover:text-white">
-            Acceso de organización
-          </Link>
-        </div>
+
+        <p className="mt-4 text-[8.5px] uppercase tracking-[0.1em] text-canvas/40">
+          Foto: Denys Nevozhai / Unsplash
+        </p>
       </div>
     </main>
   )

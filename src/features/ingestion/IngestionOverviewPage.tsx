@@ -9,11 +9,11 @@ import { useToast } from '@/shared/ui/toast-context'
 
 const STATUS_STYLES: Record<string, string> = {
   queued: 'bg-amber-50 text-amber-800',
-  running: 'bg-accent-50 text-accent-800',
-  awaiting_mapping: 'bg-plaza-50 text-plaza-700',
+  running: 'bg-info/10 text-info',
+  awaiting_mapping: 'bg-success/10 text-success',
   validated: 'bg-plaza-100 text-plaza-800',
   staged: 'bg-navy-100 text-navy-700',
-  failed: 'bg-red-50 text-red-700',
+  failed: 'bg-danger/10 text-danger',
   cancelled: 'bg-navy-100 text-navy-500',
   expired: 'bg-navy-100 text-navy-400',
 }
@@ -71,9 +71,9 @@ export function IngestionOverviewPage() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-xs uppercase tracking-widest text-navy-400">Ingesta</p>
-        <h2 className="flex items-center gap-2 text-2xl font-bold text-navy-900">
-          <UploadCloud className="h-5 w-5 text-plaza-600" aria-hidden />
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">Ingesta</p>
+        <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-ink-900">
+          <UploadCloud className="h-5 w-5 text-gold" aria-hidden />
           Carga de datos
         </h2>
         <p className="mt-1 max-w-3xl text-sm text-navy-500">
@@ -92,7 +92,7 @@ export function IngestionOverviewPage() {
           </div>
           <Link
             to="/gestion/catalogo"
-            className="text-sm font-semibold text-plaza-700 hover:underline"
+            className="text-sm font-semibold text-ink-900 hover:underline"
           >
             Ver catálogo
           </Link>
@@ -100,7 +100,7 @@ export function IngestionOverviewPage() {
 
         {catalog.isLoading ? <p className="text-sm text-navy-500">Cargando datasets…</p> : null}
         {catalog.error ? (
-          <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+          <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">
             {catalog.error instanceof Error ? catalog.error.message : 'No se pudo cargar.'}
           </p>
         ) : null}
@@ -129,7 +129,7 @@ export function IngestionOverviewPage() {
                 <div className="mt-3 flex items-center justify-between gap-2">
                   <span
                     className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                      published ? 'bg-plaza-50 text-plaza-700' : 'bg-amber-50 text-amber-700'
+                      published ? 'bg-success/10 text-success' : 'bg-amber-50 text-amber-700'
                     }`}
                   >
                     {published ? 'esquema publicado' : 'sin publicar'}
@@ -165,7 +165,7 @@ export function IngestionOverviewPage() {
 
         {jobs.isLoading ? <p className="text-sm text-navy-500">Cargando ingestas…</p> : null}
         {jobs.error ? (
-          <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+          <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">
             {jobs.error instanceof Error ? jobs.error.message : 'No se pudieron cargar.'}
           </p>
         ) : null}

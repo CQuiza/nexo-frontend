@@ -13,8 +13,8 @@ const selectClass =
 
 function VisibilityBadge({ visibility }: { visibility: string }) {
   const styles: Record<string, string> = {
-    public: 'bg-plaza-50 text-plaza-700',
-    internal: 'bg-accent-50 text-accent-800',
+    public: 'bg-success/10 text-success',
+    internal: 'bg-info/10 text-info',
     private: 'bg-navy-100 text-navy-600',
   }
   const labels: Record<string, string> = {
@@ -32,7 +32,7 @@ function VisibilityBadge({ visibility }: { visibility: string }) {
 function VersionBadge({ item }: { item: CatalogItem }) {
   if (item.published_version) {
     return (
-      <span className="rounded-full bg-plaza-50 px-2 py-0.5 text-[11px] font-semibold text-plaza-700">
+      <span className="rounded-full bg-ink-50 px-2 py-0.5 text-[11px] font-semibold text-ink-600">
         v{item.published_version.version_number} publicada
       </span>
     )
@@ -71,8 +71,8 @@ export function CatalogPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-widest text-navy-400">Catálogo</p>
-          <h2 className="text-2xl font-bold text-navy-900">Datasets</h2>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">Catálogo</p>
+          <h2 className="font-display text-2xl font-bold text-ink-900">Datasets</h2>
           <p className="mt-1 text-sm text-navy-500">
             Activos de datos de la organización, con su esquema y versión vigente.
           </p>
@@ -169,7 +169,7 @@ export function CatalogPage() {
 
       {catalog.isLoading ? <p className="text-sm text-navy-500">Cargando catálogo…</p> : null}
       {catalog.error ? (
-        <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+        <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">
           {catalog.error instanceof Error ? catalog.error.message : 'No se pudo cargar.'}
         </p>
       ) : null}

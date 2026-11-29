@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('la portada navega al catálogo', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Datos públicos')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('NEXO')
   await page.getByRole('link', { name: 'Catálogo', exact: true }).first().click()
   await expect(page).toHaveURL(/\/catalogo$/)
   await expect(page.getByRole('heading', { name: 'Datos publicados' })).toBeVisible()

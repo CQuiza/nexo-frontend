@@ -76,7 +76,7 @@ export function NotificationBell() {
             ))}
           </div>
           <div className="flex justify-between border-t border-navy-50 px-4 py-2 text-xs">
-            <Link to="/gestion/notificaciones" onClick={() => setOpen(false)} className="font-semibold text-plaza-700">
+            <Link to="/gestion/notificaciones" onClick={() => setOpen(false)} className="font-semibold text-ink-900">
               Ver todas
             </Link>
             <Link

@@ -55,15 +55,15 @@ export function InvitationAcceptPage() {
 
   return (
     <AuthShell>
-      <section className="rounded-2xl bg-white p-8 shadow-card">
-        <p className="text-xs uppercase tracking-widest text-navy-400">NEXO</p>
-        <h1 className="mt-2 text-xl font-bold text-navy-900">Aceptar invitación</h1>
+      <section className="border border-line bg-surface p-8">
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">NEXO</p>
+        <h1 className="mt-2 font-display text-2xl font-bold text-ink-900">Aceptar invitación</h1>
         {done ? (
           <div className="mt-5 space-y-3">
-            <p className="rounded-md bg-plaza-50 p-3 text-sm text-plaza-800">
+            <p className="border border-success/30 bg-success/10 p-3 text-[13px] text-success">
               Invitación aceptada. Ya puedes iniciar sesión.
             </p>
-            <Link to="/login" className="block text-sm font-semibold text-accent-700 underline">
+            <Link to="/login" className="block text-[13px] font-semibold text-ink-900 underline decoration-ink-900/30 underline-offset-4">
               Iniciar sesión
             </Link>
           </div>
@@ -94,7 +94,7 @@ export function InvitationAcceptPage() {
               required
             />
             {error ? (
-              <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p>
+              <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">{error}</p>
             ) : null}
             <Button type="submit" className="w-full" loading={loading}>
               Aceptar invitación

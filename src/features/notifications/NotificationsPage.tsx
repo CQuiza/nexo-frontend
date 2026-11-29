@@ -22,8 +22,8 @@ export function NotificationsPage() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-widest text-navy-400">Actividad</p>
-          <h2 className="text-2xl font-bold text-navy-900">Notificaciones</h2>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">Actividad</p>
+          <h2 className="font-display text-2xl font-bold text-ink-900">Notificaciones</h2>
           <p className="mt-1 text-sm text-navy-500">
             Aprobaciones, publicaciones, exportaciones y avisos de seguridad.
           </p>
@@ -41,7 +41,7 @@ export function NotificationsPage() {
 
       {list.isLoading ? <p className="text-sm text-navy-500">Cargando…</p> : null}
       {list.isError ? (
-        <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+        <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">
           {list.error instanceof Error ? list.error.message : 'No se pudieron cargar.'}
         </p>
       ) : null}
@@ -72,7 +72,7 @@ export function NotificationsPage() {
               </span>
             </div>
             {!item.read_at ? (
-              <span className="mt-1 inline-block h-2 w-2 rounded-full bg-plaza-500" aria-label="No leída" />
+              <span className="mt-1 inline-block h-2 w-2 rounded-full bg-success" aria-label="No leída" />
             ) : null}
           </button>
         ))}

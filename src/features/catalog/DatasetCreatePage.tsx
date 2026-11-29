@@ -74,9 +74,9 @@ export function DatasetCreatePage() {
       </Link>
 
       <header>
-        <p className="text-xs uppercase tracking-widest text-navy-400">Catálogo</p>
-        <h2 className="flex items-center gap-2 text-2xl font-bold text-navy-900">
-          <Database className="h-5 w-5 text-plaza-600" aria-hidden />
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">Catálogo</p>
+        <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-ink-900">
+          <Database className="h-5 w-5 text-gold" aria-hidden />
           Nuevo dataset
         </h2>
         <p className="mt-1 text-sm text-navy-500">
@@ -223,7 +223,7 @@ export function DatasetCreatePage() {
         </section>
 
         {error ? (
-          <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p>
+          <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">{error}</p>
         ) : null}
 
         <div className="flex justify-end gap-3">

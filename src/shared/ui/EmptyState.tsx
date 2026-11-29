@@ -8,10 +8,10 @@ interface Props {
 
 export function EmptyState({ title, description, action }: Props) {
   return (
-    <div className="rounded-xl border border-dashed border-navy-200 bg-white p-8 text-center">
-      <h2 className="text-base font-bold text-navy-900">{title}</h2>
-      {description ? <p className="mt-2 text-sm text-navy-500">{description}</p> : null}
-      {action ? <div className="mt-4">{action}</div> : null}
+    <div className="border border-dashed border-line bg-surface p-8 text-center">
+      <h2 className="font-display text-lg font-bold text-ink-900">{title}</h2>
+      {description ? <p className="mx-auto mt-2 max-w-measure text-[13px] text-ink-500">{description}</p> : null}
+      {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
     </div>
   )
 }

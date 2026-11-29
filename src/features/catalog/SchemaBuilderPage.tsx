@@ -355,10 +355,10 @@ export function SchemaBuilderPage() {
 
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-widest text-navy-400">
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">
             {dataset.slug} · v{version.version_number}
           </p>
-          <h2 className="text-2xl font-bold text-navy-900">Constructor de esquema</h2>
+          <h2 className="font-display text-2xl font-bold text-ink-900">Constructor de esquema</h2>
           <p className="mt-1 text-sm text-navy-500">
             {editable
               ? 'Edita los campos; el formulario y las tablas se generan desde este contrato.'
@@ -403,10 +403,10 @@ export function SchemaBuilderPage() {
       </header>
 
       {message ? (
-        <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{message}</p>
+        <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">{message}</p>
       ) : null}
       {issues.length > 0 ? (
-        <ul className="space-y-1 rounded-md bg-red-50 p-3 text-sm text-red-700">
+        <ul className="space-y-1 border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">
           {issues.map((issue, index) => (
             <li key={`${issue.field}-${index}`}>
               <span className="font-mono text-xs">{issue.field}</span>: {issue.message}
@@ -456,7 +456,7 @@ export function SchemaBuilderPage() {
               <li
                 key={`${item.name}-${index}`}
                 className={`rounded-md border p-3 ${
-                  editing === index ? 'border-accent-400 bg-accent-50/40' : 'border-navy-100'
+                  editing === index ? 'border-info bg-info/10' : 'border-navy-100'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">

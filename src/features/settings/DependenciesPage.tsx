@@ -130,8 +130,8 @@ export function DependenciesPage() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-xs uppercase tracking-widest text-navy-400">Ajustes</p>
-        <h2 className="text-2xl font-bold text-navy-900">Dependencias</h2>
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">Ajustes</p>
+        <h2 className="font-display text-2xl font-bold text-ink-900">Dependencias</h2>
         <p className="mt-1 text-sm text-navy-500">
           Árbol organizacional que delimita el ámbito de roles y permisos.
         </p>
@@ -193,7 +193,7 @@ export function DependenciesPage() {
         </div>
         {isLoading ? <p className="text-sm text-navy-500">Cargando dependencias…</p> : null}
         {error ? (
-          <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+          <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">
             {error instanceof Error ? error.message : 'No se pudieron cargar.'}
           </p>
         ) : null}
@@ -285,7 +285,7 @@ export function DependenciesPage() {
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                         dependency.active
-                          ? 'bg-plaza-50 text-plaza-700'
+                          ? 'bg-success/10 text-success'
                           : 'bg-navy-100 text-navy-500'
                       }`}
                     >

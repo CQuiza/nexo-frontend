@@ -41,7 +41,7 @@ const OSM_STYLE = {
     },
   },
   layers: [
-    { id: 'background', type: 'background', paint: { 'background-color': '#dbe7f0' } },
+    { id: 'background', type: 'background', paint: { 'background-color': '#e0e0e0' } },
     { id: 'osm', type: 'raster', source: 'osm' },
   ],
 } as never
@@ -60,7 +60,7 @@ const SATELLITE_STYLE = {
     },
   },
   layers: [
-    { id: 'background', type: 'background', paint: { 'background-color': '#0b1f3a' } },
+    { id: 'background', type: 'background', paint: { 'background-color': '#1f1e20' } },
     { id: 'satellite', type: 'raster', source: 'satellite' },
   ],
 } as never
@@ -80,7 +80,7 @@ function escapeHtml(value: unknown): string {
 }
 
 const selectClass =
-  'h-9 w-full rounded-md border border-navy-200 bg-white px-2 text-sm text-navy-900 focus:border-accent-500 focus:ring-2 focus:ring-accent-100'
+  'h-9 w-full border border-line bg-surface px-2 text-[13px] text-ink-900 placeholder:text-ink-300 focus:border-ink-900 focus:outline-none'
 
 function layerQuery(filter: string | null, bbox: string | null) {
   const params = new URLSearchParams()
@@ -216,12 +216,14 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
       const rows = Object.entries(properties)
         .map(
           ([key, value]) =>
-            `<div style="display:flex;gap:8px;font-size:12px"><strong style="color:#0b1f3a">${escapeHtml(key)}</strong><span style="color:#475569">${escapeHtml(value)}</span></div>`,
+            `<div style="display:flex;gap:8px;font-size:12px"><strong style="color:#2a292b">${escapeHtml(key)}</strong><span style="color:#4a494c">${escapeHtml(value)}</span></div>`,
         )
         .join('')
       new maplibregl.Popup({ closeButton: true, maxWidth: '320px' })
         .setLngLat(event.lngLat)
-        .setHTML(`<div style="font-family:system-ui;display:grid;gap:4px">${rows}</div>`)
+        .setHTML(
+          `<div style="font-family:Manrope,system-ui,sans-serif;display:grid;gap:4px">${rows}</div>`,
+        )
         .addTo(map)
     })
     mapRef.current = map
@@ -340,13 +342,13 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
           id: 'draw-area-fill',
           type: 'fill',
           source: 'draw-area',
-          paint: { 'fill-color': '#1f8a70', 'fill-opacity': 0.15 },
+          paint: { 'fill-color': '#a9803a', 'fill-opacity': 0.15 },
         })
         map.addLayer({
           id: 'draw-area-line',
           type: 'line',
           source: 'draw-area',
-          paint: { 'line-color': '#1f8a70', 'line-width': 2, 'line-dasharray': [2, 1] },
+          paint: { 'line-color': '#a9803a', 'line-width': 2, 'line-dasharray': [2, 1] },
         })
       }
     }
@@ -482,11 +484,11 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
     context.drawImage(canvas, 0, 0)
     context.fillStyle = '#ffffff'
     context.fillRect(0, canvas.height, output.width, footer)
-    context.fillStyle = '#0b1f3a'
+    context.fillStyle = '#2a292b'
     context.font = '600 16px system-ui'
     context.fillText('NEXO — Mapa territorial', 16, canvas.height + 26)
     context.font = '12px system-ui'
-    context.fillStyle = '#475569'
+    context.fillStyle = '#6c6b6e'
     context.fillText(new Date().toLocaleString('es-MX'), 16, canvas.height + 44)
     const legend = activeLayers.flatMap((layer) =>
       layer.legend.map((entry) => `${layer.name}: ${entry.label}`),
@@ -549,12 +551,14 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
     : ''
 
   return (
-    <div className={publicMode ? 'mx-auto max-w-7xl space-y-4 px-5 py-8' : 'space-y-4'}>
-      <header className="flex flex-wrap items-end justify-between gap-3">
+    <div className={publicMode ? 'mx-auto max-w-shell px-5 pb-14 pt-7 sm:px-8 lg:pb-20' : 'space-y-4'}>
+      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-ink-900/20 pb-4">
         <div>
-          <p className="text-xs uppercase tracking-widest text-navy-400">Visor</p>
-          <h2 className="text-2xl font-bold text-navy-900">Mapa territorial</h2>
-          <p className="mt-1 text-sm text-navy-500">
+          <p className="micro">Visor</p>
+          <h2 className="mt-1 font-display text-[clamp(26px,3.2vw,38px)] font-bold leading-[1.05] tracking-[-0.02em] text-ink-900">
+            Mapa territorial
+          </h2>
+          <p className="mt-1 text-[12.5px] text-ink-500">
             Capas desde metadatos, teselas MVT y análisis espacial acotado.
           </p>
         </div>
@@ -579,7 +583,7 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
       </header>
 
       {mapError ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-md bg-red-50 p-3 text-sm text-red-700">
+        <div className="flex flex-wrap items-center gap-3 border border-danger/30 bg-danger/5 p-3 text-[12.5px] text-danger">
           <span>{mapError}</span>
           {layers.isError ? (
             <Button size="sm" variant="secondary" onClick={() => void layers.refetch()}>
@@ -591,9 +595,9 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
 
       <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
         <aside className="space-y-3">
-          <section className="rounded-xl bg-white p-4 shadow-card">
-            <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-navy-900">
-              <Layers className="h-4 w-4 text-plaza-600" aria-hidden />
+          <section className="border border-line bg-surface p-4">
+            <h3 className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-600">
+              <Layers className="h-4 w-4 text-gold" aria-hidden />
               Capas
             </h3>
             {layers.isLoading ? <p className="text-xs text-navy-500">Cargando…</p> : null}
@@ -605,7 +609,7 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
             <ul className="space-y-1">
               {(layers.data ?? []).map((layer) => (
                 <li key={layer.dataset_id}>
-                  <label className="flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-navy-50">
+                  <label className="flex items-center gap-2 px-2 py-1.5 text-[12.5px] transition-colors hover:bg-ink-50">
                     <input
                       type="checkbox"
                       checked={selected.includes(layer.dataset_id)}
@@ -642,8 +646,8 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
             </ul>
           </section>
 
-          <section className="rounded-xl bg-white p-4 shadow-card">
-            <h3 className="mb-2 text-sm font-bold text-navy-900">Filtro global</h3>
+          <section className="border border-line bg-surface p-4">
+            <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-600">Filtro global</h3>
             <form className="space-y-2" onSubmit={applyFilter}>
               <select
                 className={selectClass}
@@ -697,9 +701,9 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
 
           {!publicMode ? (
             <>
-          <section className="rounded-xl bg-white p-4 shadow-card">
-            <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-navy-900">
-              <MousePointer2 className="h-4 w-4 text-plaza-600" aria-hidden />
+          <section className="border border-line bg-surface p-4">
+            <h3 className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-600">
+              <MousePointer2 className="h-4 w-4 text-gold" aria-hidden />
               Área de análisis
             </h3>
             <div className="flex flex-wrap gap-2">
@@ -746,8 +750,8 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
             ) : null}
           </section>
 
-          <section className="rounded-xl bg-white p-4 shadow-card">
-            <h3 className="mb-2 text-sm font-bold text-navy-900">Exportar capa</h3>
+          <section className="border border-line bg-surface p-4">
+            <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-600">Exportar capa</h3>
             <div className="flex flex-wrap gap-2">
               {['geojson', 'kml', 'shapefile'].map((format) => (
                 <Button
@@ -763,9 +767,9 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
             </div>
           </section>
 
-          <section className="rounded-xl bg-white p-4 shadow-card">
-            <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-navy-900">
-              <PenLine className="h-4 w-4 text-plaza-600" aria-hidden />
+          <section className="border border-line bg-surface p-4">
+            <h3 className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-600">
+              <PenLine className="h-4 w-4 text-gold" aria-hidden />
               WMS externo
             </h3>
             <input
@@ -825,10 +829,10 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
           ) : null}
         </aside>
 
-        <div className="relative h-[70vh] overflow-hidden rounded-xl border border-navy-100 bg-navy-50 shadow-card">
+        <div className="relative h-[70vh] overflow-hidden border border-line bg-ink-50">
           <div ref={containerRef} className="h-full w-full" />
           {activeLayers.length > 0 ? (
-            <div className="absolute bottom-4 right-4 rounded-lg bg-white/95 p-3 text-xs shadow-card">
+            <div className="absolute bottom-4 right-4 border border-line bg-surface/95 p-3 text-[11px]">
               <p className="mb-1 flex items-center gap-1 font-bold text-navy-900">
                 <MapPin className="h-3.5 w-3.5 text-plaza-600" aria-hidden />
                 Leyenda
@@ -839,7 +843,7 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
                   {layer.legend.slice(0, 5).map((entry) => (
                     <span key={`${layer.dataset_id}-${entry.label}`} className="flex items-center gap-1">
                       <span
-                        className="inline-block h-2 w-2 rounded-full"
+                        className="inline-block h-2 w-2"
                         style={{ backgroundColor: entry.color }}
                       />
                       {entry.label}

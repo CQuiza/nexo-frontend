@@ -192,8 +192,8 @@ export function IngestionWizardPage() {
       </Link>
 
       <header>
-        <p className="text-xs uppercase tracking-widest text-navy-400">{dataset.slug}</p>
-        <h2 className="text-2xl font-bold text-navy-900">Ingesta de archivos</h2>
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">{dataset.slug}</p>
+        <h2 className="font-display text-2xl font-bold text-ink-900">Ingesta de archivos</h2>
         <p className="mt-1 text-sm text-navy-500">
           Carga, mapea y valida antes de crear un changeset en staging. Nada se publica aquí.
         </p>
@@ -205,9 +205,9 @@ export function IngestionWizardPage() {
             key={label}
             className={`rounded-lg border px-3 py-2 text-sm font-semibold ${
               index === step
-                ? 'border-plaza-500 bg-plaza-50 text-plaza-800'
+                ? 'border-success bg-success/10 text-success'
                 : index < step
-                  ? 'border-plaza-200 bg-white text-plaza-700'
+                  ? 'border-success bg-white text-success'
                   : 'border-navy-100 bg-white text-navy-400'
             }`}
           >
@@ -217,7 +217,7 @@ export function IngestionWizardPage() {
         ))}
       </ol>
 
-      {error ? <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">{error}</p> : null}
 
       {job && job.status === 'running' ? (
         <section className="rounded-xl bg-white p-8 text-center shadow-card">
@@ -266,10 +266,10 @@ export function IngestionWizardPage() {
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
             className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-10 text-center ${
-              dragging ? 'border-plaza-500 bg-plaza-50' : 'border-navy-200 bg-navy-50'
+              dragging ? 'border-success bg-success/10' : 'border-navy-200 bg-navy-50'
             }`}
           >
-            <UploadCloud className="h-8 w-8 text-plaza-600" aria-hidden />
+            <UploadCloud className="h-8 w-8 text-gold" aria-hidden />
             <span className="text-sm font-semibold text-navy-700">
               Arrastra el archivo o haz clic para elegir
             </span>
@@ -441,7 +441,7 @@ export function IngestionWizardPage() {
               })}
             </div>
             {mappingError ? (
-              <p className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-700">{mappingError}</p>
+              <p className="mt-3 border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger">{mappingError}</p>
             ) : null}
             <div className="mt-4 flex flex-wrap gap-2">
               <Button onClick={() => void submitMapping()} loading={saveMapping.isPending}>
@@ -466,7 +466,7 @@ export function IngestionWizardPage() {
             ].map(([label, value]) => (
               <div key={String(label)} className="rounded-xl bg-white p-4 text-center shadow-card">
                 <p className="text-xs uppercase tracking-wide text-navy-400">{String(label)}</p>
-                <p className="mt-1 text-2xl font-bold text-navy-900">{String(value ?? 0)}</p>
+                <p className="mt-1 font-display text-2xl font-bold text-ink-900">{String(value ?? 0)}</p>
               </div>
             ))}
           </section>

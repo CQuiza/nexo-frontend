@@ -1,34 +1,51 @@
-import { useEffect } from 'react'
-import { BookOpen, Database, LayoutDashboard, MapPinned } from 'lucide-react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Menu, X } from 'lucide-react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { usePublicPortal } from '@/features/public/api'
 import { useAuth, usePlatformAuth } from '@/features/auth/auth-context'
+import { BrandMark } from '@/shared/ui/BrandMark'
 
 const links = [
-  { to: '/catalogo', label: 'Catálogo', icon: Database },
-  { to: '/mapa', label: 'Visor', icon: MapPinned },
-  { to: '/tableros', label: 'Tableros', icon: LayoutDashboard },
-  { to: '/api', label: 'API', icon: BookOpen },
+  { to: '/catalogo', label: 'Catálogo' },
+  { to: '/mapa', label: 'Visor' },
+  { to: '/tableros', label: 'Tableros' },
+  { to: '/desarrolladores', label: 'API' },
 ]
 
 export function PublicLayout() {
   const portal = usePublicPortal()
   const tenantAuth = useAuth()
   const platformAuth = usePlatformAuth()
+  const location = useLocation()
+  const [menuOpen, setMenuOpen] = useState(false)
+
   const branding = portal.data?.tenant.branding
   const name = branding?.name ?? 'NEXO'
-  const primary = branding?.primary_color ?? '#0b1f3a'
-  const accent = branding?.accent_color ?? '#1f8a70'
   const logo = branding?.logo_url
+  const contact = portal.data?.legal.contact ?? ''
   const accessLinks = [
-    ...(tenantAuth.isAuthenticated
-      ? [{ to: '/gestion/catalogo', label: 'Gestión' }]
-      : []),
-    ...(platformAuth.isAuthenticated
-      ? [{ to: '/admin/tenants', label: 'Consola' }]
-      : []),
+    ...(tenantAuth.isAuthenticated ? [{ to: '/gestion/catalogo', label: 'Gestión' }] : []),
+    ...(platformAuth.isAuthenticated ? [{ to: '/admin/tenants', label: 'Consola' }] : []),
   ]
   if (accessLinks.length === 0) accessLinks.push({ to: '/login', label: 'Ingresar' })
+
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (!menuOpen) return undefined
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = previous
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
 
   useEffect(() => {
     if (!branding?.favicon_url) return
@@ -42,86 +59,214 @@ export function PublicLayout() {
   }, [branding?.favicon_url])
 
   return (
-    <div
-      className="flex min-h-screen flex-col bg-navy-50"
-      style={
-        {
-          '--tenant-primary': primary,
-          '--tenant-accent': accent,
-        } as React.CSSProperties
-      }
-    >
-      <header className="border-b border-navy-100 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
-          <Link to="/" className="flex items-center gap-3">
-            {logo ? (
-              <img src={logo} alt={name} className="h-9 w-9 rounded-lg object-contain" />
-            ) : (
-              <span className="grid h-9 w-9 place-items-center rounded-lg bg-[var(--tenant-primary)] text-sm font-bold text-white">
-                {name.slice(0, 2).toUpperCase()}
-              </span>
-            )}
-            <span>
-              <span className="block text-sm font-bold tracking-wide text-navy-900">{name}</span>
-              <span className="block text-[11px] uppercase tracking-widest text-navy-400">
-                Datos abiertos
-              </span>
+    <div className="theme-canvas min-h-screen bg-canvas text-ink-900">
+      <aside className="theme-dark fixed inset-y-0 left-0 z-40 hidden w-[236px] flex-col bg-ink-900 text-canvas lg:flex">
+        <div className="flex flex-1 flex-col overflow-y-auto px-[22px] py-7">
+          <Link to="/" className="flex items-center gap-3" aria-label="NEXO, inicio">
+            <span className="grid h-10 w-10 shrink-0 place-items-center bg-canvas text-ink-900">
+              <BrandMark size={20} />
             </span>
+            <span className="font-display text-lg font-bold tracking-[0.12em]">NEXO</span>
           </Link>
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Navegación pública">
-            {links.map(({ to, label, icon: Icon }) => (
+
+          <p className="mt-3.5 max-w-[9.5rem] text-[11px] uppercase leading-relaxed tracking-[0.04em] text-canvas/60">
+            Plataforma de datos territoriales
+          </p>
+
+          <nav className="mt-[46px] flex flex-col" aria-label="Navegación pública">
+            {links.map((link) => (
               <NavLink
-                key={to}
-                to={to}
+                key={link.to}
+                to={link.to}
                 className={({ isActive }) =>
-                  `flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium ${
-                    isActive
-                      ? 'bg-navy-900 text-white'
-                      : 'text-navy-600 hover:bg-navy-50 hover:text-navy-900'
+                  `group flex items-center gap-2.5 py-2.5 text-[13px] transition-colors ${
+                    isActive ? 'text-sand' : 'text-canvas/70 hover:text-sand'
                   }`
                 }
               >
-                <Icon className="h-4 w-4" aria-hidden />
-                {label}
+                {({ isActive }) => (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 shrink-0 transition-colors ${
+                        isActive ? 'bg-sand' : 'bg-canvas/40 group-hover:bg-sand'
+                      }`}
+                    />
+                    {link.label}
+                  </>
+                )}
               </NavLink>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
+        </div>
+
+        <div className="px-[22px] pb-7">
+          <div aria-hidden="true" className="mb-4 h-px bg-canvas/20" />
+          {logo ? <img src={logo} alt={name} className="mb-4 h-7 w-7 object-contain" /> : null}
+          <div className="flex flex-col gap-2">
             {accessLinks.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
-                className="rounded-md border border-navy-200 px-3 py-2 text-sm font-semibold text-navy-700 hover:bg-navy-50"
+                className="inline-flex h-9 items-center justify-center border border-canvas/25 px-3 text-[10px] font-bold uppercase tracking-[0.1em] text-canvas transition-colors hover:border-sand hover:text-sand"
               >
                 {link.label}
               </Link>
             ))}
           </div>
+          {contact ? (
+            <p className="mt-4 break-words text-[11px] leading-relaxed text-canvas/60">{contact}</p>
+          ) : null}
+        </div>
+      </aside>
+
+      <header className="sticky top-0 z-40 border-b border-ink-900/25 bg-canvas lg:hidden">
+        <div className="flex items-center justify-between gap-3 px-5 py-3">
+          <Link to="/" className="flex items-center gap-2.5" aria-label="NEXO, inicio">
+            <span className="grid h-8 w-8 place-items-center bg-ink-900 text-sand">
+              <BrandMark size={16} />
+            </span>
+            <span className="font-display text-base font-bold tracking-[0.12em]">NEXO</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            {logo ? <img src={logo} alt={name} className="h-7 w-7 object-contain" /> : null}
+            <button
+              type="button"
+              className="grid h-9 w-9 place-items-center border border-ink-900/30 text-ink-900"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Abrir menú"
+              aria-expanded={menuOpen}
+            >
+              <Menu className="h-4 w-4" aria-hidden />
+            </button>
+          </div>
         </div>
       </header>
 
-      <main className="flex-1">
-        <Outlet />
-      </main>
+      {menuOpen ? (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button
+            type="button"
+            className="absolute inset-0 bg-ink-950/60"
+            onClick={() => setMenuOpen(false)}
+            aria-label="Cerrar menú"
+          />
+          <aside className="theme-dark absolute inset-y-0 left-0 flex w-[292px] flex-col overflow-y-auto bg-ink-900 px-6 py-6 text-canvas shadow-plate">
+            <div className="flex items-center justify-between gap-3">
+              <Link to="/" className="flex items-center gap-2.5">
+                <span className="grid h-9 w-9 place-items-center bg-canvas text-ink-900">
+                  <BrandMark size={18} />
+                </span>
+                <span className="font-display text-base font-bold tracking-[0.12em]">NEXO</span>
+              </Link>
+              <button
+                type="button"
+                className="grid h-9 w-9 place-items-center border border-canvas/25 text-canvas"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Cerrar menú"
+              >
+                <X className="h-4 w-4" aria-hidden />
+              </button>
+            </div>
 
-      <footer className="border-t border-navy-100 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-xs text-navy-400 sm:flex-row sm:items-center sm:justify-between">
-          <span>
-            {name} · Portal de datos abiertos construido con NEXO
-          </span>
-          <div className="flex flex-wrap gap-4">
-            <Link to="/legal" className="hover:text-navy-700">
-              Privacidad y términos
-            </Link>
-            <Link to="/desarrolladores" className="hover:text-navy-700">
-              Documentación API
-            </Link>
-            <a href="/redoc" className="hover:text-navy-700">
-              OpenAPI
-            </a>
-          </div>
+            <p className="mt-4 text-[10px] uppercase leading-relaxed tracking-[0.04em] text-canvas/60">
+              Plataforma de datos territoriales
+            </p>
+
+            <nav className="mt-8 flex flex-col" aria-label="Navegación pública móvil">
+              {links.map((link) => (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  className={({ isActive }) =>
+                    `flex items-center gap-2.5 border-b border-canvas/10 py-3 text-[13px] font-semibold ${
+                      isActive ? 'text-sand' : 'text-canvas/75'
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className={`h-1.5 w-1.5 shrink-0 ${isActive ? 'bg-sand' : 'bg-canvas/40'}`}
+                      />
+                      {link.label}
+                    </>
+                  )}
+                </NavLink>
+              ))}
+            </nav>
+
+            <div className="mt-auto pt-8">
+              <div aria-hidden="true" className="mb-4 h-px bg-canvas/20" />
+              {logo ? <img src={logo} alt={name} className="mb-4 h-7 w-7 object-contain" /> : null}
+              <div className="flex flex-col gap-2">
+                {accessLinks.map((link) => (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    className="inline-flex h-9 items-center justify-center border border-canvas/25 px-3 text-[10px] font-bold uppercase tracking-[0.1em] text-canvas"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+              {contact ? (
+                <p className="mt-4 break-words text-[11px] leading-relaxed text-canvas/60">
+                  {contact}
+                </p>
+              ) : null}
+            </div>
+          </aside>
         </div>
-      </footer>
+      ) : null}
+
+      <div className="flex min-h-screen flex-col lg:pl-[236px]">
+        <main className="flex-1">
+          <Outlet />
+        </main>
+
+        <footer className="border-t border-ink-900/25 bg-canvas">
+          <div className="mx-auto max-w-shell px-5 pb-6 pt-8 sm:px-8">
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <span className="grid h-8 w-8 place-items-center bg-ink-900 text-sand">
+                    <BrandMark size={16} />
+                  </span>
+                  <span className="font-display text-sm font-bold tracking-[0.12em]">NEXO</span>
+                  {logo ? <img src={logo} alt={name} className="ml-2 h-6 w-6 object-contain" /> : null}
+                </div>
+                <p className="mt-3 max-w-[34ch] text-[11.5px] leading-relaxed text-ink-500">
+                  Integración, gobernanza y publicación de datos territoriales sobre una sola
+                  versión aprobada.
+                </p>
+              </div>
+
+              <nav aria-label="Explorar">
+                <p className="micro">Explorar</p>
+                <ul className="mt-3 space-y-2 border-t border-ink-900/20 pt-3 text-[12px]">
+                  {links.map((link) => (
+                    <li key={link.to}>
+                      <Link
+                        to={link.to}
+                        className="text-ink-600 transition-colors hover:text-ink-900"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+
+            <div className="mt-8 flex flex-col gap-2 border-t border-ink-900/25 pt-4 text-[10.5px] uppercase tracking-[0.12em] text-ink-500 sm:flex-row sm:items-center sm:justify-between">
+              <span>© 2026 NEXO</span>
+              <span>Portal de datos abiertos</span>
+            </div>
+          </div>
+        </footer>
+      </div>
     </div>
   )
 }

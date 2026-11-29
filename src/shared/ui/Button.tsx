@@ -1,8 +1,8 @@
 import type { ButtonHTMLAttributes } from 'react'
 import { cn } from './cn'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
-type Size = 'sm' | 'md'
+type Variant = 'primary' | 'brand' | 'secondary' | 'ghost' | 'danger'
+type Size = 'sm' | 'md' | 'lg'
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant
@@ -10,18 +10,22 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean
 }
 
+const base =
+  'inline-flex items-center justify-center gap-2 border font-bold uppercase tracking-[0.1em] transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40'
+
 const variants: Record<Variant, string> = {
-  primary:
-    'bg-[var(--tenant-accent)] text-white hover:brightness-95 disabled:opacity-50',
+  primary: 'border-ink-900 bg-ink-900 text-canvas hover:border-ink-950 hover:bg-ink-950',
+  brand: 'border-sand bg-sand text-ink-900 hover:border-sand-deep hover:bg-sand-deep',
   secondary:
-    'border border-[var(--tenant-primary)] bg-white text-[var(--tenant-primary)] hover:bg-navy-50',
-  ghost: 'text-navy-600 hover:bg-navy-50 hover:text-[var(--tenant-primary)]',
-  danger: 'bg-red-600 text-white hover:bg-red-700 disabled:bg-red-300',
+    'border-ink-900/40 bg-transparent text-ink-900 hover:border-ink-900 hover:bg-ink-900/[0.05]',
+  ghost: 'border-transparent text-ink-600 hover:bg-ink-900/[0.05] hover:text-ink-900',
+  danger: 'border-danger bg-danger text-white hover:border-red-700 hover:bg-red-700',
 }
 
 const sizes: Record<Size, string> = {
-  sm: 'px-3 py-1.5 text-xs',
-  md: 'px-4 py-2 text-sm',
+  sm: 'h-9 px-3 text-[10.5px]',
+  md: 'h-10 px-4 text-[11.5px]',
+  lg: 'h-12 px-6 text-[13px]',
 }
 
 export function Button({
@@ -35,12 +39,7 @@ export function Button({
 }: Props) {
   return (
     <button
-      className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors disabled:cursor-not-allowed',
-        variants[variant],
-        sizes[size],
-        className,
-      )}
+      className={cn(base, variants[variant], sizes[size], className)}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...props}
