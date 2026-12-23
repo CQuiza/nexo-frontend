@@ -55,6 +55,7 @@ export interface ThematicSpec {
   opacity?: number
   filters?: string[]
   source?: SourceSpec
+  invert?: boolean
 }
 
 export interface PaletteCatalog {
@@ -230,6 +231,7 @@ export interface MapWidgetView {
   basemap: 'osm' | 'satellite'
   aspect: 'auto' | '4:3' | '16:9'
   legend: boolean
+  grid_m?: number
 }
 
 export interface MapWidgetConfig {
@@ -457,6 +459,15 @@ export function sanitizeSpec(value: unknown): ThematicSpec | null {
       return null
     }
     spec.filters = raw.filters as string[]
+  }
+  if (raw.invert !== undefined) {
+    if (typeof raw.invert !== 'boolean') return null
+    if (
+      !['graduated', 'proportional', 'color_size', 'heatmap'].includes(kind)
+    ) {
+      return null
+    }
+    spec.invert = raw.invert
   }
   return spec
 }

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Layers, Plus } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { useGisLayers, type GisLayer } from '@/features/gis/api'
+import { GridSpacingControl } from '@/shared/map/mapChrome'
+import { parseGridSpacing } from '@/shared/map/mapChromeConfig'
 import { Button } from '@/shared/ui/Button'
 import { CreateWidgetDialog } from './CreateWidgetDialog'
 import { ExplorerMap } from './components/ExplorerMap'
@@ -29,6 +31,7 @@ interface InitialState {
   spec: ThematicSpec | null
   view: [number, number, number] | null
   basemap: 'osm' | 'satellite'
+  gridM: number
 }
 
 function readInitialState(params: URLSearchParams): InitialState {
@@ -47,7 +50,8 @@ function readInitialState(params: URLSearchParams): InitialState {
       ? ([viewParts[0], viewParts[1], viewParts[2]] as [number, number, number])
       : null
   const basemap = params.get('basemap') === 'satellite' ? 'satellite' : 'osm'
-  return { datasets, target, spec, view, basemap }
+  const gridM = parseGridSpacing(params.get('grid'))
+  return { datasets, target, spec, view, basemap, gridM }
 }
 
 export function ExplorerPage() {
@@ -62,6 +66,7 @@ export function ExplorerPage() {
   const [target, setTarget] = useState<string | null>(initial.target)
   const [spec, setSpec] = useState<ThematicSpec | null>(initial.spec)
   const [basemap, setBasemap] = useState<'osm' | 'satellite'>(initial.basemap)
+  const [gridM, setGridM] = useState(initial.gridM)
   const [view, setView] = useState<[number, number, number] | null>(initial.view)
   const [bounds, setBounds] = useState<[number, number, number, number] | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -144,11 +149,12 @@ export function ExplorerPage() {
       )
     }
     if (basemap !== 'osm') params.set('basemap', basemap)
+    params.set('grid', String(gridM))
     const query = params.toString()
     if (query !== searchParams.toString()) {
       setSearchParams(params, { replace: true })
     }
-  }, [selected, target, spec, view, basemap, searchParams, setSearchParams])
+  }, [selected, target, spec, view, basemap, gridM, searchParams, setSearchParams])
 
   function toggleLayer(id: string) {
     const next = selected.includes(id)
@@ -228,6 +234,13 @@ export function ExplorerPage() {
             <option value="osm">OpenStreetMap</option>
             <option value="satellite">Satélite</option>
           </select>
+          <div className="flex items-center border border-line bg-surface px-2 py-1">
+            <GridSpacingControl
+              value={gridM}
+              onChange={setGridM}
+              compact
+            />
+          </div>
           {metadata ? (
             <Button
               size="sm"
@@ -344,11 +357,12 @@ export function ExplorerPage() {
               initialView={initialViewRef.current}
               focusBbox={focusBbox}
               tilesUrlOverride={targetTilesUrl}
+              gridSpacingM={gridM}
               onViewChange={setView}
               onBoundsChange={setBounds}
               onSelectFeature={(feature, additive) => {
                 if (!feature) {
-                  setSelection([])
+                  if (!additive) setSelection([])
                   return
                 }
                 setSelection((current) => {
@@ -360,7 +374,7 @@ export function ExplorerPage() {
               }}
             />
             {analysis ? (
-              <div className="absolute bottom-4 right-4 max-w-[270px]">
+              <div className="absolute bottom-4 right-4 z-20 max-w-[270px]">
                 <Legend analysis={analysis} />
               </div>
             ) : null}
@@ -401,6 +415,7 @@ export function ExplorerPage() {
           theme={analysis.spec}
           viewBbox={widgetBbox}
           basemap={basemap}
+          gridM={gridM}
           defaultTitle={`${metadata.dataset.name} — ${
             analysis.fields[0]?.label ?? analysis.spec.field
           }`}

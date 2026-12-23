@@ -6,6 +6,8 @@ import type { Map as MapLibreMap } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { Download, Printer } from 'lucide-react'
 import { Button } from '@/shared/ui/Button'
+import { MapChromeOverlay } from '@/shared/map/mapChrome'
+import { useMapChrome } from '@/shared/map/useMapChrome'
 import { BASE_ATTRIBUTION, OSM_STYLE, SATELLITE_STYLE } from './baseStyle'
 import { Legend } from './components/Legend'
 import { thematicLayers } from './expressions'
@@ -27,16 +29,22 @@ function aspectRatio(view: MapWidgetPayload['view']): string {
 export function MapWidget({
   payload,
   title = 'Mapa temático',
+  description = '',
   compact = false,
 }: {
   payload: MapWidgetPayload
   title?: string
+  description?: string
   compact?: boolean
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const chrome = useMapChrome(ready ? mapRef.current : null, {
+    gridSpacingM: payload.view.grid_m ?? 500,
+    readyKey: ready ? 'ready' : 'loading',
+  })
 
   useEffect(() => {
     if (!containerRef.current) return
@@ -92,13 +100,19 @@ export function MapWidget({
   function handlePng() {
     const canvas = mapRef.current?.getCanvas()
     if (!canvas) return
-    downloadMapPng(canvas, payload, title)
+    downloadMapPng(canvas, payload, title, {
+      description,
+      chrome,
+    })
   }
 
   function handlePdf() {
     const canvas = mapRef.current?.getCanvas()
     if (!canvas) return
-    void downloadMapPdf(canvas, payload, title).catch(() => {
+    void downloadMapPdf(canvas, payload, title, {
+      description,
+      chrome,
+    }).catch(() => {
       setError('No se pudo generar el PDF.')
     })
   }
@@ -115,24 +129,32 @@ export function MapWidget({
           role="img"
           aria-label={`Mapa temático: ${title}`}
         />
+        <MapChromeOverlay state={chrome} />
         {error ? (
           <div
             role="alert"
-            className="absolute inset-x-2 bottom-2 border border-danger/30 bg-surface/95 p-2 text-[11px] text-danger"
+            className="absolute inset-x-2 bottom-2 z-20 border border-danger/30 bg-surface/95 p-2 text-[11px] text-danger"
           >
             {error}
           </div>
         ) : null}
       </div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        {payload.view.legend ? (
+      <div className="grid gap-3 md:grid-cols-[minmax(200px,270px)_minmax(0,1fr)_auto] md:items-start">
+        <div className="min-w-0">
           <Legend analysis={payload.analysis} />
-        ) : (
-          <p className="text-[10px] text-ink-400">
-            {payload.analysis.dataset.attribution}
-          </p>
-        )}
-        <div className="flex flex-col items-end gap-1">
+        </div>
+        <div className="min-w-0 self-stretch">
+          {description.trim() ? (
+            <p
+              aria-label="Descripción del widget"
+              data-testid="widget-description"
+              className="whitespace-pre-line border border-line-soft bg-canvas/60 p-2.5 text-[12px] leading-relaxed text-ink-600"
+            >
+              {description.trim()}
+            </p>
+          ) : null}
+        </div>
+        <div className="flex flex-col items-start gap-1 md:items-end">
           {!compact ? (
             <div className="flex gap-1.5">
               <Button size="sm" variant="secondary" disabled={!ready} onClick={handlePng}>
@@ -145,7 +167,7 @@ export function MapWidget({
               </Button>
             </div>
           ) : null}
-          <p className="max-w-[240px] text-right text-[9px] text-ink-400">
+          <p className="max-w-[240px] text-left text-[9px] text-ink-400 md:text-right">
             {BASE_ATTRIBUTION[payload.view.basemap]} ·{' '}
             {payload.dataset.name} v{payload.dataset.version}
           </p>

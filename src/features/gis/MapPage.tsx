@@ -26,6 +26,12 @@ import {
   type GisLayer,
 } from './api'
 import { Button } from '@/shared/ui/Button'
+import { drawMapChromeToCanvas } from '@/shared/map/exportChrome'
+import {
+  GridSpacingControl,
+  MapChromeOverlay,
+} from '@/shared/map/mapChrome'
+import { useMapChrome } from '@/shared/map/useMapChrome'
 import { useToast } from '@/shared/ui/toast-context'
 
 setWorkerUrl(maplibreWorkerUrl)
@@ -121,6 +127,7 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
   const [ready, setReady] = useState(false)
   const [styleVersion, setStyleVersion] = useState(0)
   const [base, setBase] = useState<'osm' | 'satellite'>('osm')
+  const [gridM, setGridM] = useState(500)
   const appliedBaseRef = useRef<'osm' | 'satellite'>('osm')
   const baseRequestRef = useRef(0)
   const [selected, setSelected] = useState<string[]>([])
@@ -145,6 +152,10 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
 
   selectedRef.current = selected
   tokenRef.current = auth.accessToken
+  const chrome = useMapChrome(ready ? mapRef.current : null, {
+    gridSpacingM: gridM,
+    readyKey: `${ready}-${styleVersion}`,
+  })
   const areaAnalysisRef = useRef(areaAnalysis)
   const withinAnalysisRef = useRef(withinAnalysis)
   areaAnalysisRef.current = areaAnalysis
@@ -197,7 +208,6 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
       },
     })
     map.addControl(new maplibregl.NavigationControl(), 'top-right')
-    map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
     map.on('load', () => setReady(true))
     map.on('error', (event) => {
       const sourceId = (event as { sourceId?: string }).sourceId
@@ -486,10 +496,31 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
     pushToast({ title: 'Capa WMS agregada', variant: 'success' })
   }
 
+  function composedMapCanvas(): HTMLCanvasElement | null {
+    const map = mapRef.current
+    if (!map) return null
+    const canvas = map.getCanvas()
+    const composed = document.createElement('canvas')
+    composed.width = canvas.width
+    composed.height = canvas.height
+    const context = composed.getContext('2d')
+    if (!context) return null
+    context.drawImage(canvas, 0, 0)
+    drawMapChromeToCanvas(context, {
+      canvasWidth: composed.width,
+      canvasHeight: composed.height,
+      mapWidth: chrome.grid?.width || composed.width,
+      mapHeight: chrome.grid?.height || composed.height,
+      chrome,
+    })
+    return composed
+  }
+
   function downloadPng() {
     const map = mapRef.current
     if (!map) return
-    const canvas = map.getCanvas()
+    const canvas = composedMapCanvas()
+    if (!canvas) return
     const footer = 92
     const output = document.createElement('canvas')
     output.width = canvas.width
@@ -523,8 +554,10 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
   async function downloadPdf() {
     const map = mapRef.current
     if (!map) return
+    const composed = composedMapCanvas()
+    if (!composed) return
     const { jsPDF } = await import('jspdf')
-    const image = map.getCanvas().toDataURL('image/png')
+    const image = composed.toDataURL('image/png')
     const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
     pdf.setFontSize(16)
     pdf.text('NEXO — Mapa territorial', 14, 16)
@@ -601,6 +634,9 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <div className="flex items-center border border-line bg-surface px-2 py-1">
+            <GridSpacingControl value={gridM} onChange={setGridM} compact />
+          </div>
           <select
             className={selectClass}
             value={base}
@@ -880,13 +916,14 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
 
         <div className="relative h-[70vh] overflow-hidden border border-line bg-ink-50">
           <div ref={containerRef} className="h-full w-full" />
-          {activeLayers.length > 0 ? (
-            <div className="absolute bottom-4 right-4 border border-line bg-surface/95 p-3 text-[11px]">
-              <p className="mb-1 flex items-center gap-1 font-bold text-navy-900">
-                <MapPin className="h-3.5 w-3.5 text-plaza-600" aria-hidden />
-                Leyenda
-              </p>
-              {activeLayers.slice(0, 3).map((layer) => (
+          <MapChromeOverlay state={chrome} />
+          <div className="absolute bottom-4 right-4 z-20 max-w-[270px] border border-line bg-surface/95 p-3 text-[11px]">
+            <p className="mb-1 flex items-center gap-1 font-bold text-navy-900">
+              <MapPin className="h-3.5 w-3.5 text-plaza-600" aria-hidden />
+              Leyenda
+            </p>
+            {activeLayers.length > 0 ? (
+              activeLayers.slice(0, 3).map((layer) => (
                 <div key={layer.dataset_id} className="mb-1">
                   <p className="text-[10px] font-semibold text-navy-600">{layer.name}</p>
                   {layer.legend.slice(0, 5).map((entry) => (
@@ -899,12 +936,14 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
                     </span>
                   ))}
                 </div>
-              ))}
-              <p className="mt-1 text-[9px] text-navy-400">
-                {activeLayers.map((layer) => layer.attribution).join(' · ')}
-              </p>
-            </div>
-          ) : null}
+              ))
+            ) : (
+              <p className="text-[10px] text-ink-500">Sin capas activas.</p>
+            )}
+            <p className="mt-1 text-[9px] text-navy-400">
+              {activeLayers.map((layer) => layer.attribution).join(' · ') || 'NEXO'}
+            </p>
+          </div>
         </div>
       </div>
     </div>

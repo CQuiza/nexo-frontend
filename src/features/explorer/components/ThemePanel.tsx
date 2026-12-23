@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { ArrowUpDown, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/shared/ui/Button'
 import {
   formatNumber,
@@ -419,6 +419,11 @@ export function ThemePanel({
   const fieldValue: ValueRef | undefined = spec.field
   const showClassification =
     spec.kind === 'graduated' || spec.kind === 'color_size'
+  const canInvertGradient =
+    spec.kind === 'graduated' ||
+    spec.kind === 'proportional' ||
+    spec.kind === 'color_size' ||
+    spec.kind === 'heatmap'
 
   return (
     <section className="space-y-4 border border-line bg-surface p-4">
@@ -727,6 +732,26 @@ export function ThemePanel({
           ))}
         </select>
       </label>
+
+      {canInvertGradient ? (
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            type="button"
+            variant={spec.invert ? 'primary' : 'secondary'}
+            aria-pressed={Boolean(spec.invert)}
+            onClick={() => onChange({ ...spec, invert: !spec.invert })}
+          >
+            <ArrowUpDown className="h-3.5 w-3.5" aria-hidden />
+            Invertir gradiente
+          </Button>
+          {spec.invert ? (
+            <span className="text-[10px] font-semibold text-ink-500">
+              Gradiente invertido
+            </span>
+          ) : null}
+        </div>
+      ) : null}
 
       {spec.kind === 'proportional' || spec.kind === 'color_size' ? (
         <div className="grid grid-cols-2 gap-2">

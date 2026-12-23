@@ -21,6 +21,7 @@ export interface CreateWidgetDialogProps {
   theme: ThematicSpec
   viewBbox: [number, number, number, number]
   basemap: 'osm' | 'satellite'
+  gridM?: number
   defaultTitle: string
   onClose: () => void
 }
@@ -31,6 +32,7 @@ export function CreateWidgetDialog({
   theme,
   viewBbox,
   basemap,
+  gridM = 500,
   defaultTitle,
   onClose,
 }: CreateWidgetDialogProps) {
@@ -38,6 +40,7 @@ export function CreateWidgetDialog({
   const dashboards = useDashboards()
   const [dashboardId, setDashboardId] = useState('')
   const [title, setTitle] = useState(defaultTitle)
+  const [description, setDescription] = useState('')
   const [aspect, setAspect] = useState<'16:9' | '4:3' | 'auto'>('16:9')
   const [error, setError] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
@@ -68,7 +71,7 @@ export function CreateWidgetDialog({
       const config = {
         v: 1,
         theme,
-        view: { bbox: viewBbox, basemap, aspect, legend: true },
+        view: { bbox: viewBbox, basemap, aspect, legend: true, grid_m: gridM },
       }
       const response = await auth.request(
         `/api/v1/analytics/dashboards/${dashboardId}/widgets`,
@@ -78,6 +81,7 @@ export function CreateWidgetDialog({
           body: JSON.stringify({
             type: 'map',
             title: title.trim() || defaultTitle,
+            description: description.trim(),
             dataset_id: datasetId,
             config,
             width: 12,
@@ -105,7 +109,7 @@ export function CreateWidgetDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-map-widget-title"
-        className="w-full max-w-md border border-line bg-surface p-5 shadow-xl"
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto border border-line bg-surface p-5 shadow-xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -203,9 +207,26 @@ export function CreateWidgetDialog({
                 <option value="auto">Automática según el encuadre</option>
               </select>
             </label>
+            <label className="block text-[11px] font-semibold text-ink-600">
+              Descripción del widget (opcional)
+              <textarea
+                aria-label="Descripción del widget"
+                className="mt-1 min-h-[76px] w-full resize-y border border-line bg-surface px-2 py-1.5 text-[13px] text-ink-900 placeholder:text-ink-300 focus:border-ink-900 focus:outline-none"
+                maxLength={1000}
+                rows={3}
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                placeholder="Explica brevemente el fenómeno o dinámica que representa el mapa."
+              />
+            </label>
+            <p className="-mt-1 text-right text-[10px] text-ink-400">
+              {description.length}/1000
+            </p>
             <p className="text-[11px] text-ink-500">
-              El widget guarda la regla temática y el encuadre actual; el público lo verá
-              en modo de solo lectura con leyenda y descarga PNG/PDF.
+              El widget guarda la regla temática, la grilla ({gridM} m) y el encuadre
+              actual; el público lo verá en modo de solo lectura con norte, escala,
+              leyenda y descarga PNG/PDF. La descripción se puede editar después desde
+              el tablero.
             </p>
             {error ? (
               <p className="text-[11px] text-danger" role="alert">

@@ -1,5 +1,58 @@
 import { BASE_ATTRIBUTION } from './baseStyle'
+import { drawMapChromeToCanvas } from '@/shared/map/exportChrome'
+import type { MapChromeState } from '@/shared/map/mapChromeConfig'
 import { formatNumber, NO_DATA_COLOR, type ExplorerAnalysis, type MapWidgetPayload } from './spec'
+
+export interface MapExportOptions {
+  description?: string
+  chrome?: MapChromeState
+}
+
+function wrapCanvasText(
+  context: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+): string[] {
+  const lines: string[] = []
+  const paragraphs = text.trim().split(/\n+/)
+  for (const paragraph of paragraphs) {
+    const words = paragraph.split(/\s+/).filter(Boolean)
+    let current = ''
+    for (const word of words) {
+      const candidate = current ? `${current} ${word}` : word
+      if (context.measureText(candidate).width <= maxWidth || !current) {
+        current = candidate
+      } else {
+        lines.push(current)
+        current = word
+      }
+    }
+    if (current) lines.push(current)
+  }
+  return lines
+}
+
+function composeMapCanvas(
+  canvas: HTMLCanvasElement,
+  chrome: MapChromeState | undefined,
+): HTMLCanvasElement {
+  if (!chrome) return canvas
+  const output = document.createElement('canvas')
+  output.width = canvas.width
+  output.height = canvas.height
+  const context = output.getContext('2d')
+  if (!context) return canvas
+  context.drawImage(canvas, 0, 0)
+  const grid = chrome.grid
+  drawMapChromeToCanvas(context, {
+    canvasWidth: output.width,
+    canvasHeight: output.height,
+    mapWidth: grid?.width || output.width,
+    mapHeight: grid?.height || output.height,
+    chrome,
+  })
+  return output
+}
 
 export interface LegendEntry {
   color?: string
@@ -155,6 +208,7 @@ export function downloadMapPng(
   canvas: HTMLCanvasElement,
   payload: MapWidgetPayload,
   title: string,
+  options: MapExportOptions = {},
 ): void {
   const legend = buildLegendData(payload.analysis)
   const output = document.createElement('canvas')
@@ -166,8 +220,25 @@ export function downloadMapPng(
   const rows = Math.ceil(legend.entries.length / cols)
   const headerHeight = pad + lineHeight * 2 + 6 * unit
   const gradientHeight = legend.gradient ? 34 * unit : 0
+  const description = (options.description ?? '').trim()
+  const descriptionUnitHeight = Math.round(16 * unit)
+  const composedCanvas = composeMapCanvas(canvas, options.chrome)
+  const descriptionProbe = document.createElement('canvas').getContext('2d')
+  let descriptionLines: string[] = []
+  if (description && descriptionProbe) {
+    descriptionProbe.font = `${11 * unit}px system-ui, sans-serif`
+    descriptionLines = wrapCanvasText(
+      descriptionProbe,
+      description,
+      output.width - pad * 2,
+    )
+  }
+  const descriptionHeight = descriptionLines.length
+    ? descriptionLines.length * descriptionUnitHeight + 8 * unit
+    : 0
   const legendHeight =
     pad +
+    descriptionHeight +
     lineHeight * (rows + 1) +
     gradientHeight +
     (legend.note ? lineHeight : 0) +
@@ -178,7 +249,7 @@ export function downloadMapPng(
   if (!context) return
   context.fillStyle = '#ffffff'
   context.fillRect(0, 0, output.width, output.height)
-  context.drawImage(canvas, 0, headerHeight, output.width, canvas.height)
+  context.drawImage(composedCanvas, 0, headerHeight, output.width, canvas.height)
 
   let y = pad
   context.fillStyle = '#111827'
@@ -195,6 +266,14 @@ export function downloadMapPng(
   )
 
   y = headerHeight + canvas.height + pad
+  if (descriptionLines.length) {
+    context.fillStyle = '#4b5563'
+    context.font = `${11 * unit}px system-ui, sans-serif`
+    descriptionLines.forEach((line, index) => {
+      context.fillText(line, pad, y + 10 * unit + index * descriptionUnitHeight)
+    })
+    y += descriptionHeight
+  }
   context.fillStyle = '#111827'
   context.font = `600 ${12 * unit}px system-ui, sans-serif`
   context.fillText(legend.title, pad, y + 8 * unit)
@@ -254,14 +333,16 @@ export async function downloadMapPdf(
   canvas: HTMLCanvasElement,
   payload: MapWidgetPayload,
   title: string,
+  options: MapExportOptions = {},
 ): Promise<void> {
   const { jsPDF } = await import('jspdf')
   const legend = buildLegendData(payload.analysis)
+  const composedCanvas = composeMapCanvas(canvas, options.chrome)
   const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
   const margin = 14
   const pageWidth = 297
   const imageWidth = pageWidth - margin * 2
-  const imageHeight = Math.min(150, (imageWidth * canvas.height) / Math.max(1, canvas.width))
+  const description = (options.description ?? '').trim()
   pdf.setFontSize(16)
   pdf.text(title, margin, 16)
   pdf.setFontSize(9)
@@ -271,8 +352,31 @@ export async function downloadMapPdf(
     margin,
     22,
   )
-  pdf.addImage(canvas.toDataURL('image/png'), 'PNG', margin, 27, imageWidth, imageHeight)
-  let y = 27 + imageHeight + 8
+  let imageTop = 27
+  if (description) {
+    pdf.setFontSize(7.5)
+    pdf.setTextColor(75, 85, 99)
+    const lines: string[] = pdf
+      .splitTextToSize(description, imageWidth)
+      .slice(0, 4)
+    lines.forEach((line: string, index: number) => {
+      pdf.text(line, margin, 26 + index * 3.4)
+    })
+    imageTop = 27 + lines.length * 3.4 + 1
+  }
+  const imageHeight = Math.min(
+    description ? 118 : 150,
+    (imageWidth * composedCanvas.height) / Math.max(1, composedCanvas.width),
+  )
+  pdf.addImage(
+    composedCanvas.toDataURL('image/png'),
+    'PNG',
+    margin,
+    imageTop,
+    imageWidth,
+    imageHeight,
+  )
+  let y = imageTop + imageHeight + 8
   pdf.setTextColor(20, 20, 20)
   pdf.setFontSize(10)
   pdf.text(legend.title, margin, y)

@@ -141,6 +141,17 @@ test('explorador: tema agregado, widget público y descarga PNG', async ({ page 
       timeout: 30_000,
     })
     await expect(page.locator('.maplibregl-canvas')).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByRole('img', { name: 'Norte' })).toBeVisible()
+    await expect(page.getByRole('img', { name: 'Escala métrica' })).toBeVisible()
+    await expect(page.getByTestId('metric-grid-labels')).toBeVisible({
+      timeout: 30_000,
+    })
+    await page.getByLabel('Distancia de grilla (m)').fill('1000')
+    await expect(page).toHaveURL(/grid=1000/)
+    await page.getByRole('button', { name: /Invertir gradiente/i }).click()
+    await expect(
+      page.getByRole('button', { name: /Invertir gradiente/i }),
+    ).toHaveAttribute('aria-pressed', 'true')
 
     await page
       .getByRole('button', { name: 'Agregar puntos de otra capa' })
@@ -155,7 +166,6 @@ test('explorador: tema agregado, widget público y descarga PNG', async ({ page 
     await expect(
       page.locator('p', { hasText: 'Suma de Casos' }).first(),
     ).toBeVisible({ timeout: 30_000 })
-
     await page.getByRole('button', { name: 'Crear widget' }).click()
     const dialog = page.getByRole('dialog')
     await expect(
@@ -163,6 +173,9 @@ test('explorador: tema agregado, widget público y descarga PNG', async ({ page 
     ).toBeVisible()
     await dialog.getByLabel('Tablero destino').selectOption(dashboard.id)
     await dialog.getByLabel('Título del widget').fill('Puntos por zona')
+    await dialog
+      .getByLabel('Descripción del widget')
+      .fill('La concentración de puntos explica la dinámica del fenómeno.')
     await dialog.getByRole('button', { name: 'Crear widget' }).click()
     await expect(dialog.getByText(/creado en el tablero/)).toBeVisible({
       timeout: 30_000,
@@ -183,6 +196,11 @@ test('explorador: tema agregado, widget público y descarga PNG', async ({ page 
     await expect(
       page.locator('p', { hasText: 'Suma de Casos' }).first(),
     ).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByTestId('widget-description')).toHaveText(
+      'La concentración de puntos explica la dinámica del fenómeno.',
+    )
+    await expect(page.getByRole('img', { name: 'Norte' })).toBeVisible()
+    await expect(page.getByRole('img', { name: 'Escala métrica' })).toBeVisible()
     const pngButton = page.getByRole('button', { name: /PNG/ })
     await expect(pngButton).toBeEnabled({ timeout: 60_000 })
     const [download] = await Promise.all([

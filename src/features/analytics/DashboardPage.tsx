@@ -21,6 +21,7 @@ import {
   usePublishDashboard,
   useRequestExport,
   useUpdateDashboard,
+  useUpdateWidget,
   type ExportJob,
   type WidgetResult,
   type WidgetType,
@@ -62,6 +63,7 @@ export function DashboardPage() {
   const update = useUpdateDashboard(dashboardId)
   const addWidget = useAddWidget(dashboardId)
   const deleteWidget = useDeleteWidget(dashboardId)
+  const updateWidget = useUpdateWidget(dashboardId)
   const publish = usePublishDashboard(dashboardId)
   const archive = useArchiveDashboard(dashboardId)
   const preview = usePreviewWidget()
@@ -91,6 +93,10 @@ export function DashboardPage() {
   const [limit, setLimit] = useState(20)
   const [columns, setColumns] = useState<string[]>([])
   const [previewResult, setPreviewResult] = useState<WidgetResult | null>(null)
+  const [editingWidget, setEditingWidget] = useState<{
+    id: string
+    description: string
+  } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [exporting, setExporting] = useState(false)
 
@@ -185,6 +191,23 @@ export function DashboardPage() {
       setPreviewResult(null)
     } catch (exc) {
       setError(exc instanceof Error ? exc.message : 'No se pudo agregar el widget.')
+    }
+  }
+
+  async function saveWidgetDescription() {
+    if (!editingWidget) return
+    setError(null)
+    try {
+      await updateWidget.mutateAsync({
+        widgetId: editingWidget.id,
+        body: { description: editingWidget.description.trim() },
+      })
+      pushToast({ title: 'Descripción actualizada', variant: 'success' })
+      setEditingWidget(null)
+    } catch (exc) {
+      setError(
+        exc instanceof Error ? exc.message : 'No se pudo actualizar la descripción.',
+      )
     }
   }
 
@@ -542,25 +565,92 @@ export function DashboardPage() {
           <h3 className="text-base font-bold text-navy-900">Widgets</h3>
           <ul className="mt-2 divide-y divide-navy-50">
             {(detail.data?.widgets ?? []).map((widget) => (
-              <li key={widget.id} className="flex items-center justify-between gap-3 py-2">
-                <div>
-                  <p className="text-sm font-semibold text-navy-800">{widget.title}</p>
-                  <p className="text-[11px] text-navy-400">
-                    {widget.type === 'map'
-                      ? 'Mapa temático · vista fija'
-                      : `${widget.type} · ${widget.config.aggregation ?? 'count'} · ${
-                          widget.config.group_by ?? 'sin agrupación'
-                        }`}
-                  </p>
+              <li key={widget.id} className="py-2">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-navy-800">{widget.title}</p>
+                    <p className="text-[11px] text-navy-400">
+                      {widget.type === 'map'
+                        ? `Mapa temático · vista fija · grilla ${
+                            widget.config.view?.grid_m ?? 500
+                          } m`
+                        : `${widget.type} · ${widget.config.aggregation ?? 'count'} · ${
+                            widget.config.group_by ?? 'sin agrupación'
+                          }`}
+                    </p>
+                    {widget.type === 'map' && widget.description ? (
+                      <p className="mt-1 max-w-3xl whitespace-pre-line text-xs text-navy-500">
+                        {widget.description}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    {widget.type === 'map' ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() =>
+                          setEditingWidget({
+                            id: widget.id,
+                            description: widget.description ?? '',
+                          })
+                        }
+                        aria-label={`Editar descripción de ${widget.title}`}
+                      >
+                        Editar descripción
+                      </Button>
+                    ) : null}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => void deleteWidget.mutateAsync(widget.id)}
+                      aria-label={`Eliminar ${widget.title}`}
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden />
+                    </Button>
+                  </div>
                 </div>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => void deleteWidget.mutateAsync(widget.id)}
-                  aria-label={`Eliminar ${widget.title}`}
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden />
-                </Button>
+                {editingWidget?.id === widget.id ? (
+                  <div className="mt-2 space-y-2 border border-navy-100 bg-navy-50/40 p-3">
+                    <label className="block text-[11px] font-semibold text-navy-600">
+                      Descripción de {widget.title}
+                      <textarea
+                        aria-label={`Descripción de ${widget.title}`}
+                        className="mt-1 min-h-[72px] w-full resize-y rounded-md border border-navy-200 bg-white px-2 py-1.5 text-sm text-navy-800"
+                        maxLength={1000}
+                        rows={3}
+                        value={editingWidget.description}
+                        onChange={(event) =>
+                          setEditingWidget((current) =>
+                            current
+                              ? { ...current, description: event.target.value }
+                              : current,
+                          )
+                        }
+                        placeholder="Explica el fenómeno o dinámica que representa el mapa."
+                      />
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        loading={updateWidget.isPending}
+                        onClick={() => void saveWidgetDescription()}
+                      >
+                        Guardar descripción
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setEditingWidget(null)}
+                      >
+                        Cancelar
+                      </Button>
+                      <span className="ml-auto text-[10px] text-navy-400">
+                        {editingWidget.description.length}/1000
+                      </span>
+                    </div>
+                  </div>
+                ) : null}
               </li>
             ))}
           </ul>

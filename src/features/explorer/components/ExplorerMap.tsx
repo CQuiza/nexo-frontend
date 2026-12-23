@@ -6,6 +6,8 @@ import type { Map as MapLibreMap } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useAuth } from '@/features/auth/auth-context'
 import type { GisLayer } from '@/features/gis/api'
+import { MapChromeOverlay } from '@/shared/map/mapChrome'
+import { useMapChrome } from '@/shared/map/useMapChrome'
 import { OSM_STYLE, SATELLITE_STYLE } from '../baseStyle'
 import { thematicLayers, tileUrlWithFilters } from '../expressions'
 import type { ExplorerAnalysis } from '../spec'
@@ -24,6 +26,7 @@ export interface ExplorerMapProps {
   initialView: [number, number, number] | null
   focusBbox: BBox | null
   tilesUrlOverride?: string | null
+  gridSpacingM?: number
   onViewChange: (view: [number, number, number]) => void
   onBoundsChange?: (bbox: BBox) => void
   onSelectFeature?: (feature: SelectedFeature | null, additive: boolean) => void
@@ -38,6 +41,7 @@ export function ExplorerMap({
   initialView,
   focusBbox,
   tilesUrlOverride = null,
+  gridSpacingM = 500,
   onViewChange,
   onBoundsChange,
   onSelectFeature,
@@ -64,6 +68,10 @@ export function ExplorerMap({
   const [mapError, setMapError] = useState<string | null>(null)
   const basemapRequestRef = useRef(0)
   const initialRef = useRef({ basemap, initialView })
+  const chrome = useMapChrome(ready ? mapRef.current : null, {
+    gridSpacingM,
+    readyKey: `${ready}-${styleVersion}`,
+  })
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return
@@ -89,7 +97,9 @@ export function ExplorerMap({
     })
     appliedBasemapRef.current = startBasemap
     map.addControl(new maplibregl.NavigationControl(), 'top-right')
-    map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
+    // Shift queda reservado para la selección múltiple: MapLibre suprime el
+    // evento click cuando el BoxZoomHandler está activo con Shift.
+    map.boxZoom.disable()
     map.on('load', () => setReady(true))
     map.on('moveend', () => {
       const center = map.getCenter()
@@ -103,11 +113,13 @@ export function ExplorerMap({
       ])
     })
     map.on('click', (event) => {
+      const original = event.originalEvent as MouseEvent | undefined
+      const additive = Boolean(original?.shiftKey)
       const layerIds = targetLayerIdsRef.current
       if (!layerIds.length) return
       const feature = map.queryRenderedFeatures(event.point, { layers: layerIds })[0]
       if (!feature) {
-        onSelectFeatureRef.current?.(null, false)
+        onSelectFeatureRef.current?.(null, additive)
         return
       }
       const properties = Object.fromEntries(
@@ -118,11 +130,7 @@ export function ExplorerMap({
           feature.id ??
           `${event.lngLat.lng.toFixed(5)},${event.lngLat.lat.toFixed(5)}`,
       )
-      const original = event.originalEvent as MouseEvent | undefined
-      onSelectFeatureRef.current?.(
-        { id, properties },
-        Boolean(original?.shiftKey),
-      )
+      onSelectFeatureRef.current?.({ id, properties }, additive)
     })
     map.on('error', (event) => {
       const sourceId = (event as { sourceId?: string }).sourceId
@@ -250,10 +258,11 @@ export function ExplorerMap({
   return (
     <div className="relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" />
+      <MapChromeOverlay state={chrome} />
       {mapError ? (
         <div
           role="alert"
-          className="absolute left-3 top-3 max-w-xs border border-danger/30 bg-surface/95 p-2 text-[11px] text-danger"
+          className="absolute left-16 top-3 max-w-xs border border-danger/30 bg-surface/95 p-2 text-[11px] text-danger"
         >
           {mapError}
         </div>

@@ -75,7 +75,12 @@ export function WidgetRenderer({
           <p className="py-8 text-center text-[12px] text-ink-500">Cargando mapa…</p>
         }
       >
-        <MapWidget payload={result.map} title={title} compact={compact} />
+        <MapWidget
+          payload={result.map}
+          title={title}
+          description={result.description ?? ''}
+          compact={compact}
+        />
       </Suspense>
     )
   }

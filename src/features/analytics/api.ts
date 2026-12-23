@@ -44,6 +44,7 @@ export interface Widget {
   dataset_id: string
   type: WidgetType
   title: string
+  description?: string
   config: WidgetConfig
   position: number
   width: number
@@ -53,6 +54,7 @@ export interface WidgetResult {
   widget_id: string | null
   type: WidgetType
   title: string
+  description?: string
   data: { label: unknown; value: number | null }[]
   value: number | null
   columns: string[]
@@ -174,6 +176,32 @@ export function useAddWidget(dashboardId: string | undefined) {
         `/api/v1/analytics/dashboards/${dashboardId}/widgets`,
         { method: 'POST', headers: jsonHeaders(), body: JSON.stringify(body) },
       )
+      if (!response.ok) throw new Error(await problem(response))
+      return (await response.json()) as Widget
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['analytics'] })
+    },
+  })
+}
+
+export function useUpdateWidget(dashboardId: string | undefined) {
+  void dashboardId
+  const auth = useAuth()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({
+      widgetId,
+      body,
+    }: {
+      widgetId: string
+      body: Record<string, unknown>
+    }) => {
+      const response = await auth.request(`/api/v1/analytics/widgets/${widgetId}`, {
+        method: 'PATCH',
+        headers: jsonHeaders(),
+        body: JSON.stringify(body),
+      })
       if (!response.ok) throw new Error(await problem(response))
       return (await response.json()) as Widget
     },

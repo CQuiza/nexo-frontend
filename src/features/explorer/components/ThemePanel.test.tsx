@@ -132,6 +132,39 @@ describe('ThemePanel', () => {
     })
   })
 
+  it('invierte el gradiente en tipos soportados y no lo ofrece en categórico', () => {
+    const onChange = renderPanel({
+      v: 1,
+      kind: 'graduated',
+      field: 'habitantes',
+      method: 'quantile',
+      classes: 5,
+      palette: 'seq:blues',
+      opacity: 0.8,
+      filters: [],
+    })
+    const button = screen.getByRole('button', { name: /Invertir gradiente/i })
+    expect(button).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(button)
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ invert: true }),
+    )
+  })
+
+  it('oculta la inversión de gradiente en temas categóricos y bivariados', () => {
+    renderPanel({
+      v: 1,
+      kind: 'categorical',
+      field: 'categoria',
+      palette: 'cat:default',
+      opacity: 0.8,
+      filters: [],
+    })
+    expect(
+      screen.queryByRole('button', { name: /Invertir gradiente/i }),
+    ).toBeNull()
+  })
+
   it('agrega y quita filtros con la gramática existente', () => {
     const onChange = renderPanel({
       ...MANUAL_SPEC,

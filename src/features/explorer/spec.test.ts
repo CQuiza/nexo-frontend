@@ -216,3 +216,67 @@ describe('spec temática fase 4', () => {
     ).toBeNull()
   })
 })
+
+
+describe('spec temática: inversión de gradiente', () => {
+  it('conserva invert en tipos con gradiente permitidos', () => {
+    for (const spec of [
+      {
+        v: 1,
+        kind: 'graduated',
+        field: 'habitantes',
+        invert: true,
+      },
+      {
+        v: 1,
+        kind: 'proportional',
+        field: 'habitantes',
+        palette: 'seq:blues',
+        invert: true,
+      },
+      {
+        v: 1,
+        kind: 'color_size',
+        field: 'habitantes',
+        size_field: 'habitantes',
+        palette: 'seq:blues',
+        invert: true,
+      },
+      {
+        v: 1,
+        kind: 'heatmap',
+        invert: true,
+      },
+    ] as const) {
+      expect(decodeSpec(encodeSpec(spec))).toEqual(spec)
+    }
+  })
+
+  it('rechaza invert en tipos no soportados o valores no booleanos', () => {
+    expect(
+      sanitizeSpec({
+        v: 1,
+        kind: 'categorical',
+        field: 'categoria',
+        invert: true,
+      }),
+    ).toBeNull()
+    expect(
+      sanitizeSpec({
+        v: 1,
+        kind: 'bivariate',
+        field_x: 'habitantes',
+        field_y: 'habitantes',
+        invert: true,
+      }),
+    ).toBeNull()
+    expect(
+      sanitizeSpec({
+        v: 1,
+        kind: 'graduated',
+        field: 'habitantes',
+        invert: 'true',
+      }),
+    ).toBeNull()
+  })
+})

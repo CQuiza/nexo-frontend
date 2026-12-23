@@ -112,6 +112,22 @@ const PAYLOAD: MapWidgetPayload = {
 }
 
 describe('MapWidget', () => {
+  it('muestra la descripción del analista junto a la leyenda', () => {
+    mocks.instances.length = 0
+    render(
+      <MapWidget
+        payload={PAYLOAD}
+        title="Mapa de habitantes"
+        description="La concentración al norte explica el crecimiento."
+      />,
+    )
+    expect(
+      screen.getByLabelText('Descripción del widget'),
+    ).toHaveTextContent('La concentración al norte explica el crecimiento.')
+    expect(screen.getByRole('img', { name: 'Norte' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Escala métrica' })).toBeInTheDocument()
+  })
+
   it('crea un mapa no interactivo, fija el encuadre y muestra leyenda y atribución', () => {
     mocks.instances.length = 0
     render(<MapWidget payload={PAYLOAD} title="Mapa de habitantes" />)
