@@ -161,6 +161,19 @@ export const router = createBrowserRouter([
         },
       },
       {
+        path: 'explorador',
+        lazy: async () => {
+          const { ExplorerPage } = await import('@/features/explorer/ExplorerPage')
+          return {
+            element: (
+              <RequirePermission permission="dataset:read">
+                <ExplorerPage />
+              </RequirePermission>
+            ),
+          }
+        },
+      },
+      {
         path: 'indicadores',
         element: (
           <RequirePermission permission="analytics:read">

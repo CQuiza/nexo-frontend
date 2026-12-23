@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import {
   Bar,
   BarChart,
@@ -13,6 +14,12 @@ import {
   YAxis,
 } from 'recharts'
 import type { Widget, WidgetResult } from './api'
+
+const MapWidget = lazy(() =>
+  import('@/features/explorer/MapWidget').then((module) => ({
+    default: module.MapWidget,
+  })),
+)
 
 const COLORS = ['#D7C465', '#A9803A', '#2A292B', '#B8912F', '#8A898C', '#4B6688', '#9A4B2F']
 
@@ -53,6 +60,25 @@ export function WidgetRenderer({
   const height = compact ? 160 : 240
   const title = widget?.title ?? result.title
   const data = result.data.filter((item) => item.label !== null && item.label !== undefined)
+
+  if (result.type === 'map') {
+    if (!result.map) {
+      return (
+        <p className="border border-line-soft bg-canvas p-3 text-[12px] text-ink-500">
+          Mapa no disponible.
+        </p>
+      )
+    }
+    return (
+      <Suspense
+        fallback={
+          <p className="py-8 text-center text-[12px] text-ink-500">Cargando mapa…</p>
+        }
+      >
+        <MapWidget payload={result.map} title={title} compact={compact} />
+      </Suspense>
+    )
+  }
 
   if (result.type === 'kpi') {
     return (

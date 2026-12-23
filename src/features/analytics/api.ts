@@ -1,7 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth/auth-context'
+import type {
+  MapWidgetPayload,
+  MapWidgetView,
+  ThematicSpec,
+} from '@/features/explorer/spec'
 
-export type WidgetType = 'kpi' | 'bar' | 'line' | 'pie' | 'table'
+export type WidgetType = 'kpi' | 'bar' | 'line' | 'pie' | 'table' | 'map'
 
 export interface Dashboard {
   id: string
@@ -28,6 +33,9 @@ export interface WidgetConfig {
   limit?: number
   sort?: string
   columns?: string[]
+  v?: number
+  theme?: ThematicSpec
+  view?: MapWidgetView
 }
 
 export interface Widget {
@@ -51,6 +59,8 @@ export interface WidgetResult {
   rows: Record<string, unknown>[]
   total: number | null
   cached: boolean
+  width?: number | null
+  map?: MapWidgetPayload
   error?: string
 }
 

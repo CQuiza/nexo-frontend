@@ -6,6 +6,7 @@ import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import {
   Download,
+  ExternalLink,
   Layers,
   MapPin,
   MousePointer2,
@@ -118,7 +119,10 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
   const selectedRef = useRef<string[]>([])
   const tokenRef = useRef<string | null>(null)
   const [ready, setReady] = useState(false)
+  const [styleVersion, setStyleVersion] = useState(0)
   const [base, setBase] = useState<'osm' | 'satellite'>('osm')
+  const appliedBaseRef = useRef<'osm' | 'satellite'>('osm')
+  const baseRequestRef = useRef(0)
   const [selected, setSelected] = useState<string[]>([])
   const [opacities, setOpacities] = useState<Record<string, number>>({})
   const [filterField, setFilterField] = useState('')
@@ -273,16 +277,27 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
         trackedRef.current.push(layerId)
       })
     }
-  }, [activeLayers, filter, appliedField, bbox, ready, opacities])
+  }, [activeLayers, filter, appliedField, bbox, ready, opacities, styleVersion])
 
   useEffect(() => {
     const map = mapRef.current
-    if (!map) return
+    if (!map || appliedBaseRef.current === base) return
+    appliedBaseRef.current = base
     setReady(false)
-    map.setStyle(base === 'osm' ? OSM_STYLE : SATELLITE_STYLE)
-    map.once('styledata', () => {
+    for (const id of trackedRef.current) {
+      if (map.getLayer(id)) map.removeLayer(id)
+    }
+    for (const id of trackedRef.current) {
+      if (map.getSource(id)) map.removeSource(id)
+    }
+    trackedRef.current = []
+    const requestId = ++baseRequestRef.current
+    map.setStyle(base === 'osm' ? OSM_STYLE : SATELLITE_STYLE, { diff: false })
+    map.once('style.load', () => {
+      if (baseRequestRef.current !== requestId) return
       trackedRef.current = []
       setReady(true)
+      setStyleVersion((version) => version + 1)
     })
   }, [base])
 
@@ -550,6 +565,29 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
     ? `${wmsUrl}${wmsSep}SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities`
     : ''
 
+  function openExplorer() {
+    const map = mapRef.current
+    const ids = selected.length
+      ? selected
+      : (layers.data ?? []).slice(0, 1).map((layer) => layer.dataset_id)
+    const params = new URLSearchParams()
+    if (ids.length) params.set('datasets', ids.join(','))
+    if (ids[0]) params.set('target', ids[0])
+    if (map) {
+      const center = map.getCenter()
+      params.set(
+        'view',
+        `${center.lng.toFixed(5)},${center.lat.toFixed(5)},${map.getZoom().toFixed(2)}`,
+      )
+    }
+    if (base !== 'osm') params.set('basemap', base)
+    window.open(
+      `/gestion/explorador?${params.toString()}`,
+      '_blank',
+      'noopener,noreferrer',
+    )
+  }
+
   return (
     <div className={publicMode ? 'mx-auto max-w-shell px-5 pb-14 pt-7 sm:px-8 lg:pb-20' : 'space-y-4'}>
       <header className="flex flex-wrap items-end justify-between gap-3 border-b border-ink-900/20 pb-4">
@@ -571,6 +609,17 @@ export function MapPage({ publicMode = false }: { publicMode?: boolean } = {}) {
             <option value="osm">OpenStreetMap</option>
             <option value="satellite">Satélite</option>
           </select>
+          {!publicMode ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={openExplorer}
+              title="Abrir exploración temática en una pestaña nueva"
+            >
+              <ExternalLink className="h-4 w-4" aria-hidden />
+              Explorador
+            </Button>
+          ) : null}
           <Button size="sm" variant="secondary" onClick={downloadPng}>
             <Download className="h-4 w-4" aria-hidden />
             PNG

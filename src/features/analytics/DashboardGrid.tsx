@@ -15,8 +15,13 @@ export function DashboardGrid({
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       {data.widgets.map((result) => {
         const widget = result.widget_id ? widgetById.get(result.widget_id) : undefined
-        const width = widget?.width ?? 6
-        const span = width >= 12 ? 'xl:col-span-3' : width >= 8 ? 'xl:col-span-2' : ''
+        const width = result.width ?? widget?.width ?? 6
+        const span =
+          result.type === 'map' || width >= 12
+            ? 'md:col-span-2 xl:col-span-3'
+            : width >= 8
+              ? 'xl:col-span-2'
+              : ''
         return (
           <section
             key={result.widget_id ?? result.title}

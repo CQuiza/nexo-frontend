@@ -36,7 +36,10 @@ const TYPE_LABELS: Record<WidgetType, string> = {
   line: 'Línea',
   pie: 'Pastel',
   table: 'Tabla',
+  map: 'Mapa',
 }
+
+const CREATABLE_TYPES: WidgetType[] = ['kpi', 'bar', 'line', 'pie', 'table']
 
 function publicFields(fields: DatasetField[]): DatasetField[] {
   return fields.filter(
@@ -392,9 +395,9 @@ export function DashboardPage() {
                 value={widgetType}
                 onChange={(event) => setWidgetType(event.target.value as WidgetType)}
               >
-                {Object.entries(TYPE_LABELS).map(([value, label]) => (
+                {CREATABLE_TYPES.map((value) => (
                   <option key={value} value={value}>
-                    {label}
+                    {TYPE_LABELS[value]}
                   </option>
                 ))}
               </select>
@@ -543,8 +546,11 @@ export function DashboardPage() {
                 <div>
                   <p className="text-sm font-semibold text-navy-800">{widget.title}</p>
                   <p className="text-[11px] text-navy-400">
-                    {widget.type} · {widget.config.aggregation ?? 'count'} ·{' '}
-                    {widget.config.group_by ?? 'sin agrupación'}
+                    {widget.type === 'map'
+                      ? 'Mapa temático · vista fija'
+                      : `${widget.type} · ${widget.config.aggregation ?? 'count'} · ${
+                          widget.config.group_by ?? 'sin agrupación'
+                        }`}
                   </p>
                 </div>
                 <Button

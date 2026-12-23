@@ -42,4 +42,9 @@ describe('WidgetRenderer', () => {
     render(<WidgetRenderer result={{ ...base, error: 'Campo restringido' }} />)
     expect(screen.getByRole('alert')).toHaveTextContent('Campo restringido')
   })
+
+  it('avisa si un widget de mapa no trae payload', () => {
+    render(<WidgetRenderer result={{ ...base, type: 'map', width: 12 }} />)
+    expect(screen.getByText('Mapa no disponible.')).toBeInTheDocument()
+  })
 })
